@@ -48,7 +48,22 @@ main{max-width:1400px;margin:auto;padding:28px 20px 50px}.intro{margin-bottom:24
 <div class="fields" style="margin-top:12px"><div class="field"><label for="floorRotation">Поворот фото пола</label><select id="floorRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div><div class="field"><label for="wallRotation">Поворот фото стен</label><select id="wallRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div></div><div class="unit" style="margin-top:10px">Сфотографируйте одну плитку целиком, прямо сверху, при ровном освещении. Её рисунок будет повторяться на каждой плитке. Фото обрабатывается в браузере и не отправляется на сервер.</div>
 </section>
 <section class="group"><h2>05 / Вид комнаты</h2><div class="checks"><label><input id="ceiling" type="checkbox"> Показать потолок</label><label><input id="grid" type="checkbox" checked> Показать швы</label></div></section>
-<button class="smallbtn" id="reset" style="width:100%">Сбросить настройки</button>
+<section class="group" id="fixturesPanel"><h2>06 / Предметы и препятствия</h2>
+<div class="field"><label for="fixtureType">Что добавить в комнату</label><select id="fixtureType">
+<option value="toilet">Унитаз</option><option value="bath">Ванна</option><option value="shower">Душевая зона</option><option value="sink">Раковина с тумбой</option><option value="washer">Стиральная машина</option><option value="pipe">Труба / стояк</option><option value="box">Короб / выступ / ниша</option><option value="column">Колонна / уголок</option><option value="ledge">Подиум / ступень</option>
+</select></div>
+<div class="photo-picker"><button class="smallbtn" type="button" id="addFixture">＋ Добавить предмет</button><button class="smallbtn" type="button" id="deleteFixture">Удалить выбранный</button></div>
+<div class="unit" id="fixtureHint">Добавьте объект, затем перетащите его по полу. Размеры и положение можно точно настроить ниже.</div>
+<div class="fields" style="margin-top:12px">
+<div class="field"><label for="objX">Положение X, м</label><input id="objX" type="number" step=".05" value="0"></div>
+<div class="field"><label for="objZ">Положение Z, м</label><input id="objZ" type="number" step=".05" value="0"></div>
+<div class="field"><label for="objW">Ширина, м</label><input id="objW" type="number" min=".05" step=".05" value=".6"></div>
+<div class="field"><label for="objD">Глубина, м</label><input id="objD" type="number" min=".05" step=".05" value=".6"></div>
+<div class="field"><label for="objH">Высота, м</label><input id="objH" type="number" min=".05" step=".05" value=".8"></div>
+<div class="field"><label for="objRot">Поворот</label><select id="objRot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+</div>
+<div class="unit">X и Z — положение относительно центра комнаты. Размеры задаются в метрах. Объекты пока являются габаритными 3D-моделями для планирования, а не заводскими моделями сантехники.</div>
+</section><button class="smallbtn" id="reset" style="width:100%">Сбросить настройки</button>
 </aside>
 <div>
 <div class="viewer"><div class="viewtop"><strong>3D-ПРЕДПРОСМОТР</strong><span>Перетаскивайте · Приближайте</span></div><div id="scene"><div class="hint">Мышь/палец — вращение · щипок/колесо — масштаб</div></div><div class="viewactions"><button class="smallbtn" id="front">Вид спереди</button><button class="smallbtn" id="top">Вид сверху</button><button class="smallbtn" id="download">Скачать скриншот</button></div></div>
@@ -77,10 +92,56 @@ function init(){
  scene.add(new THREE.HemisphereLight(0xffffff,0x494239,2));
  const key=new THREE.DirectionalLight(0xffe4b4,3.2);key.position.set(-4,8,6);scene.add(key);
  const fill=new THREE.DirectionalLight(0xffffff,1.2);fill.position.set(5,4,-5);scene.add(fill);
- roomGroup=new THREE.Group();scene.add(roomGroup);
+ roomGroup=new THREE.Group();scene.add(roomGroup);fixtureGroup=new THREE.Group();scene.add(fixtureGroup);
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(host);resize();
  function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();build();
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
+ renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(fixtures,true);if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==fixtureGroup)o=o.parent;if(o.parent===fixtureGroup){selectFixture(o);dragFixture=o;controls.enabled=false;}}});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!dragFixture)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);if(raycaster.ray.intersectPlane(ground,hit)){dragFixture.position.x=hit.x;dragFixture.position.z=hit.z;syncInspector()}});
+ window.addEventListener('pointerup',()=>{dragFixture=null;controls.enabled=true});
+ $('addFixture').onclick=addFixture;$('deleteFixture').onclick=removeFixture;
+ ['objX','objZ','objW','objD','objH','objRot'].forEach(id=>$(id).addEventListener('change',updateFixture));
 }
+
+let fixtureGroup,fixtures=[],selectedFixture=null,dragFixture=null;
+const fixtureNames={toilet:'Унитаз',bath:'Ванна',shower:'Душевая зона',sink:'Раковина',washer:'Стиральная машина',pipe:'Труба',box:'Короб / ниша',column:'Колонна',ledge:'Подиум'};
+function fixtureMaterial(color){return new THREE.MeshStandardMaterial({color,roughness:.65,metalness:.02})}
+function addPart(parent,geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m}
+function makeFixture(type){
+ const group=new THREE.Group(),white=fixtureMaterial('#e7e4dc'),ceramic=fixtureMaterial('#f5f2e9'),metal=fixtureMaterial('#9da5a8'),dark=fixtureMaterial('#45494a'),wood=fixtureMaterial('#806b52');
+ let w=.6,d=.6,h=.8;
+ if(type==='toilet'){w=.38;d=.68;h=.78;addPart(group,new THREE.BoxGeometry(w*.9,.34,d*.55),white,0,.17,-.06);addPart(group,new THREE.CylinderGeometry(.17,.19,.12,24),ceramic,0,.4,.13);addPart(group,new THREE.BoxGeometry(.34,.36,.14),white,0,.59,-.22)}
+ if(type==='bath'){w=1.7;d=.72;h=.58;addPart(group,new THREE.BoxGeometry(w,h,d),white,0,h/2,0);addPart(group,new THREE.BoxGeometry(w-.1,.04,d-.1),fixtureMaterial('#b8c8c8'),0,h-.035,0)}
+ if(type==='shower'){w=.9;d=.9;h=2.1;addPart(group,new THREE.BoxGeometry(w,.04,d),dark,0,.02,0);addPart(group,new THREE.BoxGeometry(.025,h,d),metal,-w/2,.0,0);addPart(group,new THREE.BoxGeometry(w,.025,d),metal,0,h,0)}
+ if(type==='sink'){w=.65;d=.48;h=.85;addPart(group,new THREE.BoxGeometry(w,.72,d),wood,0,.36,0);addPart(group,new THREE.BoxGeometry(w+.04,.1,d+.04),white,0,.77,0);addPart(group,new THREE.CylinderGeometry(.035,.035,.22,16),metal,0,.92,-.12)}
+ if(type==='washer'){w=.6;d=.58;h=.85;addPart(group,new THREE.BoxGeometry(w,h,d),white,0,h/2,0);addPart(group,new THREE.CylinderGeometry(.19,.19,.035,32),dark,0,.42,d/2+.018);addPart(group,new THREE.CylinderGeometry(.15,.15,.04,32),metal,0,.42,d/2+.04)}
+ if(type==='pipe'){w=.11;d=.11;h=2.5;addPart(group,new THREE.CylinderGeometry(.055,.055,h,20),metal,0,h/2,0)}
+ if(type==='box'||type==='column'){w=type==='box'?.45:.35;d=type==='box'?.35:.35;h=type==='box'?2.2:2.5;addPart(group,new THREE.BoxGeometry(w,h,d),fixtureMaterial('#77736b'),0,h/2,0)}
+ if(type==='ledge'){w=1;d=.35;h=.18;addPart(group,new THREE.BoxGeometry(w,h,d),fixtureMaterial('#8a8173'),0,h/2,0)}
+ group.userData={type,w,d,h};return group;
+}
+function syncInspector(){
+ const o=selectedFixture;if(!o){$('fixtureHint').textContent='Объект не выбран. Добавьте предмет или нажмите на него в 3D-сцене.';return}
+ const p=o.userData; $('fixtureHint').textContent='Выбрано: '+fixtureNames[p.type];
+ $('objX').value=o.position.x.toFixed(2);$('objZ').value=o.position.z.toFixed(2);
+ $('objW').value=p.w.toFixed(2);$('objD').value=p.d.toFixed(2);$('objH').value=p.h.toFixed(2);
+ $('objRot').value=String(Math.round(THREE.MathUtils.radToDeg(o.rotation.y)/90)*90%360);
+}
+function selectFixture(o){selectedFixture=o;fixtures.forEach(x=>x.traverse(m=>{if(m.isMesh)m.material.emissive?.set(m===o?0x332200:0x000000)}));syncInspector()}
+function addFixture(){
+ const type=$('fixtureType').value,o=makeFixture(type);o.position.set(0,0,0);fixtureGroup.add(o);fixtures.push(o);selectFixture(o);syncInspector();
+}
+function updateFixture(){
+ const o=selectedFixture;if(!o)return;const p=o.userData;
+ o.position.x=Number($('objX').value)||0;o.position.z=Number($('objZ').value)||0;
+ p.w=Math.max(.05,Number($('objW').value)||.05);p.d=Math.max(.05,Number($('objD').value)||.05);p.h=Math.max(.05,Number($('objH').value)||.05);
+ o.rotation.y=THREE.MathUtils.degToRad(Number($('objRot').value)||0);
+ // Rebuild selected primitive at its edited dimensions, preserving type and location.
+ const pos=o.position.clone(),rot=o.rotation.y,type=p.type;fixtureGroup.remove(o);fixtures=fixtures.filter(x=>x!==o);
+ const n=makeFixture(type);n.userData={...n.userData,w:p.w,d:p.d,h:p.h};n.scale.set(p.w/(n.userData.w||p.w),p.h/(n.userData.h||p.h),p.d/(n.userData.d||p.d));n.position.copy(pos);n.rotation.y=rot;fixtureGroup.add(n);fixtures.push(n);selectedFixture=n;
+}
+function removeFixture(){if(!selectedFixture)return;fixtureGroup.remove(selectedFixture);fixtures=fixtures.filter(x=>x!==selectedFixture);selectedFixture=null;syncInspector()}
+
 function tileMaterial(c,texture){return new THREE.MeshStandardMaterial({color:texture?'#ffffff':c,map:texture||null,roughness:.72,metalness:.02,side:THREE.DoubleSide})}
 function build(){
  if(!roomGroup)return;
