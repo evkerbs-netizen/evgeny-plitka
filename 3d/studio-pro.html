@@ -250,7 +250,10 @@ function restoreProject(d){
  for(let i=0;i<cleanFixtures.length;i++)for(let j=i+1;j<cleanFixtures.length;j++)if(fixtureOverlap(cleanFixtures[i],cleanFixtures[j]))throw Error('Предметы пересекаются: '+(i+1)+' и '+(j+1));
  const s=d.settings||{},limits={tileW:[20,3000],tileH:[20,3000],grout:[0,30],waste:[0,50]},defaults={tileW:600,tileH:600,grout:2,waste:10};
  for(const [k,r] of Object.entries(limits)){const v=Number(s[k]??defaults[k]);if(!Number.isFinite(v)||v<r[0]||v>r[1])throw Error('Некорректная настройка: '+k)}
- state.points=d.points.map(p=>[Number(p[0]),Number(p[1])]);state.height=height;state.thickness=thickness;state.openings=cleanOpenings;state.fixtures=cleanFixtures;
+ const enums={pattern:['straight','brick','third','diagonal'],anchor:['center','corner'],floorTile:['yes','no'],wallTile:['yes','no']};
+ for(const [k,allowed] of Object.entries(enums))if(s[k]!==undefined&&!allowed.includes(s[k]))throw Error('Недопустимое значение настройки: '+k);
+ if(d.textureDataURL!==undefined&&d.textureDataURL!==null&&(!/^data:image\\/(png|jpeg|webp);base64,/.test(d.textureDataURL)||d.textureDataURL.length>7_000_000))throw Error('Файл текстуры имеет неподдерживаемый формат или слишком большой размер');
+ state.points=d.points.map(p=>[Number(p[0]),Number(p[1])]);state.height=height;state.thickness=thickness;state.openings=cleanOpenings;state.fixtures=cleanFixtures;state.textureDataURL=d.textureDataURL||null;
  $('points').value=state.points.map(p=>p.join(',')).join('\\n');$('roomH').value=height;$('wallT').value=thickness;
  for(const k of ['tileW','tileH','grout','waste','pattern','anchor','floorTile','wallTile'])if($(k)&&s[k]!==undefined)$(k).value=s[k];
  setWallOptions();renderLists();rebuild()
