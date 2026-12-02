@@ -40,10 +40,53 @@ function addOpening(){const wall=num('openingWall'),o={id:crypto.randomUUID(),wa
 function addFixture(){const [w,d,h]=$('fixtureDims').value.split(',').map(Number),[x,y]=$('fixturePos').value.split(',').map(Number);if([w,d,h,x,y].some(v=>!Number.isFinite(v))||w<=0||d<=0||h<=0){alert('Проверьте габариты объекта');return}state.fixtures.push({id:crypto.randomUUID(),type:$('fixtureType').value,w,d,h,x,y,rot:num('fixtureRot')});renderLists();rebuild()}
 function renderLists(){$('openingsList').innerHTML=state.openings.map(o=>'<div class="item"><span>'+names[o.type]+' · Стена '+(o.wall+1)+'</span><span>'+o.w+'×'+o.h+'</span><span>'+o.offset+' мм</span><button data-del-open="'+o.id+'">×</button></div>').join('')||'<span class="hint">Проёмов нет</span>';$('fixturesList').innerHTML=state.fixtures.map(o=>'<div class="item"><span>'+names[o.type]+'</span><span>'+o.w+'×'+o.d+'</span><span>'+o.x+','+o.y+'</span><button data-del-fixture="'+o.id+'">×</button></div>').join('')||'<span class="hint">Предметов нет</span>';document.querySelectorAll('[data-del-open]').forEach(b=>b.onclick=()=>{state.openings=state.openings.filter(x=>x.id!==b.dataset.delOpen);renderLists();rebuild()});document.querySelectorAll('[data-del-fixture]').forEach(b=>b.onclick=()=>{state.fixtures=state.fixtures.filter(x=>x.id!==b.dataset.delFixture);renderLists();rebuild()})}
 function wallOpenArea(i){return state.openings.filter(o=>o.wall===i).reduce((s,o)=>s+o.w*o.h,0)}
-function calc(){const tw=num('tileW'),th=num('tileH'),g=num('grout'),stepX=tw+g,stepY=th+g,waste=num('waste')/100;state.floorArea=polygonArea(state.points);state.wallArea=state.points.reduce((s,p,i)=>s+wallLen(i)*state.height-wallOpenArea(i),0);state.tiles=[];state.cuts=[];let whole=0,cut=0;
-if($('floorTile').value==='yes'){const xs=state.points.map(p=>p[0]),ys=state.points.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);let r=0;for(let y=minY;y<maxY;y+=stepY,r++){let c=0;for(let x=minX;x<maxX;x+=stepX,c++){const cx=x+tw/2,cy=y+th/2;const inside=pointInPoly([cx,cy],state.points);if(!inside)continue;const tile={zone:'Пол',row:r+1,col:c+1,w:tw,h:th,type:'Целая'};state.cuts.push(tile);whole++}}}
-state.points.forEach((p,i)=>{if($('wallTile').value!=='yes')return;const L=wallLen(i),nX=Math.ceil(L/stepX),nY=Math.ceil(state.height/stepY),opens=state.openings.filter(o=>o.wall===i);for(let r=0;r<nY;r++)for(let c=0;c<nX;c++){const x=c*stepX,y=r*stepY,w=Math.max(0,Math.min(tw,L-x)),h=Math.max(0,Math.min(th,state.height-y));if(!w||!h)continue;const blocked=opens.some(o=>x<o.offset+o.w&&x+w>o.offset&&y<o.sill+o.h&&y+h>o.sill);if(blocked)continue;const full=w===tw&&h===th;state.cuts.push({zone:'Стена '+(i+1),row:r+1,col:c+1,w:Math.round(w),h:Math.round(h),type:full?'Целая':'Подрезка'});if(full)whole++;else cut++}});
-state.whole=whole;state.cut=cut;state.total=whole+cut;state.purchase=Math.ceil(state.total*(1+waste));}
+function clipPolyRect(poly,x1,y1,x2,y2){
+ let out=poly;
+ const edges=[
+  {inside:p=>p[0]>=x1,inter:(a,b)=>{const t=(x1-a[0])/(b[0]-a[0]);return [x1,a[1]+t*(b[1]-a[1])]}},
+  {inside:p=>p[0]<=x2,inter:(a,b)=>{const t=(x2-a[0])/(b[0]-a[0]);return [x2,a[1]+t*(b[1]-a[1])]}},
+  {inside:p=>p[1]>=y1,inter:(a,b)=>{const t=(y1-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),y1]}},
+  {inside:p=>p[1]<=y2,inter:(a,b)=>{const t=(y2-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),y2]}}
+ ];
+ for(const e of edges){const input=out;out=[];if(!input.length)break;let a=input[input.length-1];for(const b of input){const ia=e.inside(a),ib=e.inside(b);if(ib){if(!ia)out.push(e.inter(a,b));out.push(b)}else if(ia)out.push(e.inter(a,b));a=b}}
+ return out;
+}
+function calc(){
+ const tw=num('tileW'),th=num('tileH'),g=num('grout'),stepX=tw+g,stepY=th+g,waste=num('waste')/100;
+ state.floorArea=polygonArea(state.points);state.wallArea=state.points.reduce((sum,p,i)=>sum+wallLen(i)*state.height-wallOpenArea(i),0);
+ state.tiles=[];state.cuts=[];let whole=0,cut=0;
+ if($('floorTile').value==='yes'){
+  const xs=state.points.map(p=>p[0]),ys=state.points.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const anchor=$('anchor').value,originX=anchor==='center'?minX-((maxX-minX)%stepX)/2:minX,originY=anchor==='center'?minY-((maxY-minY)%stepY)/2:minY;
+  const firstX=originX+Math.floor((minX-originX)/stepX)*stepX-stepX,firstY=originY+Math.floor((minY-originY)/stepY)*stepY-stepY;
+  let row=0;
+  for(let y=firstY;y<maxY;y+=stepY,row++){let col=0;for(let x=firstX;x<maxX;x+=stepX,col++){
+   const poly=clipPolyRect(state.points,x,y,x+tw,y+th);if(poly.length<3)continue;
+   const area=polygonArea(poly);if(area<1)continue;
+   const bx=poly.map(p=>p[0]),by=poly.map(p=>p[1]),w=Math.max(...bx)-Math.min(...bx),h=Math.max(...by)-Math.min(...by),full=Math.abs(area-tw*th)<1;
+   state.cuts.push({zone:'Пол',row:row+1,col:col+1,w:Math.round(w),h:Math.round(h),area:Math.round(area),type:full?'Целая':'Подрезка',shape:poly});
+   if(full)whole++;else cut++;
+  }}
+ }
+ state.points.forEach((p,i)=>{
+  if($('wallTile').value!=='yes')return;
+  const L=wallLen(i),nX=Math.ceil(L/stepX),nY=Math.ceil(state.height/stepY),opens=state.openings.filter(o=>o.wall===i);
+  for(let r=0;r<nY;r++)for(let c=0;c<nX;c++){
+   const x=c*stepX,y=r*stepY,w=Math.max(0,Math.min(tw,L-x)),h=Math.max(0,Math.min(th,state.height-y));if(!w||!h)continue;
+   const bx=[x,x+w,...opens.flatMap(o=>[Math.max(x,o.offset),Math.min(x+w,o.offset+o.w)])].filter(v=>v>=x&&v<=x+w).sort((a,b)=>a-b);
+   const by=[y,y+h,...opens.flatMap(o=>[Math.max(y,o.sill),Math.min(y+h,o.sill+o.h)])].filter(v=>v>=y&&v<=y+h).sort((a,b)=>a-b);
+   const ux=[...new Set(bx)],uy=[...new Set(by)];let fragment=0;
+   for(let xi=0;xi<ux.length-1;xi++)for(let yi=0;yi<uy.length-1;yi++){
+    const x1=ux[xi],x2=ux[xi+1],y1=uy[yi],y2=uy[yi+1],cx=(x1+x2)/2,cy=(y1+y2)/2;
+    if(opens.some(o=>cx>o.offset&&cx<o.offset+o.w&&cy>o.sill&&cy<o.sill+o.h))continue;
+    const fw=x2-x1,fh=y2-y1;if(fw<1||fh<1)continue;
+    const full=fw===tw&&fh===th;state.cuts.push({zone:'Стена '+(i+1),row:r+1,col:c+1+'-'+(++fragment),w:Math.round(fw),h:Math.round(fh),area:Math.round(fw*fh),type:full?'Целая':'Подрезка'});
+    if(full)whole++;else cut++;
+   }
+  }
+ });
+ state.whole=whole;state.cut=cut;state.total=whole+cut;state.purchase=Math.ceil(state.total*(1+waste));
+}
 function pointInPoly(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 function renderStats(){const m=[['Площадь пола',state.floorArea/1e6,'м²'],['Площадь стен',state.wallArea/1e6,'м²'],['Целых плиток',state.whole,'шт.'],['Подрезок',state.cut,'шт.'],['Всего по раскладке',state.total,'шт.'],['К закупке с запасом',state.purchase,'шт.'],['Проёмов',state.openings.length,'шт.'],['Предметов',state.fixtures.length,'шт.']];$('stats').innerHTML=m.map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+Number(x[1]).toFixed(x[2]==='м²'?2:0)+' '+x[2]+'</strong></div>').join('')}
 function renderTables(){const rows=state.points.map((p,i)=>{const tiles=state.cuts.filter(x=>x.zone==='Стена '+(i+1));return '<tr><td>Стена '+(i+1)+'</td><td>'+tiles.filter(x=>x.type==='Целая').length+'</td><td>'+tiles.filter(x=>x.type==='Подрезка').length+'</td><td>'+state.openings.filter(x=>x.wall===i).length+'</td><td>'+((wallLen(i)*state.height-wallOpenArea(i))/1e6).toFixed(2)+'</td></tr>'}).join('');$('tileTable').querySelector('tbody').innerHTML='<tr><td>Пол</td><td>'+state.cuts.filter(x=>x.zone==='Пол'&&x.type==='Целая').length+'</td><td>—</td><td>—</td><td>'+(state.floorArea/1e6).toFixed(2)+'</td></tr>'+rows;$('cutTable').querySelector('tbody').innerHTML=state.cuts.map(x=>'<tr><td>'+x.zone+'</td><td>'+x.row+'</td><td>'+x.col+'</td><td>'+x.w+'</td><td>'+x.h+'</td><td>'+x.type+'</td></tr>').join('')}
