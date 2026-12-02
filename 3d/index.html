@@ -39,7 +39,12 @@ main{max-width:1400px;margin:auto;padding:28px 20px 50px}.intro{margin-bottom:24
 <section class="group"><h2>03 / Цвет и поверхности</h2><div class="swatches" role="group" aria-label="Цвет плитки">
 <button class="swatch" data-color="#d8d0bf" aria-label="Светлый камень" aria-pressed="true"></button><button class="swatch" data-color="#777b7d" aria-label="Серый камень" aria-pressed="false"></button><button class="swatch" data-color="#9a8064" aria-label="Бежевый камень" aria-pressed="false"></button><button class="swatch" data-color="#292b2c" aria-label="Графит" aria-pressed="false"></button><button class="swatch" data-color="#b9c1bd" aria-label="Светло-серый" aria-pressed="false"></button><button class="swatch" data-color="#b69b76" aria-label="Песочный" aria-pressed="false"></button></div>
 <div class="checks" style="margin-top:15px"><label><input id="floor" type="checkbox" checked> Плитка на полу</label><label><input id="walls" type="checkbox" checked> Плитка на стенах</label></div></section>
-<section class="group"><h2>04 / Вид комнаты</h2><div class="checks"><label><input id="ceiling" type="checkbox"> Показать потолок</label><label><input id="grid" type="checkbox" checked> Показать швы</label></div></section>
+<section class="group"><h2>04 / Фото вашей плитки</h2>
+<div class="field"><label for="floorPhoto">Фото плитки для пола</label><input id="floorPhoto" type="file" accept="image/*" capture="environment"><div class="unit" id="floorPhotoName">Можно сделать фото камерой или выбрать из галереи.</div></div>
+<div class="field" style="margin-top:12px"><label for="wallPhoto">Фото плитки для стен</label><input id="wallPhoto" type="file" accept="image/*" capture="environment"><div class="unit" id="wallPhotoName">Можно загрузить отдельный рисунок для стен.</div></div>
+<div class="unit" style="margin-top:10px">Лучше фотографировать одну плитку целиком, прямо сверху, при ровном освещении. Фото обрабатывается в браузере и не отправляется на сервер.</div>
+</section>
+<section class="group"><h2>05 / Вид комнаты</h2><div class="checks"><label><input id="ceiling" type="checkbox"> Показать потолок</label><label><input id="grid" type="checkbox" checked> Показать швы</label></div></section>
 <button class="smallbtn" id="reset" style="width:100%">Сбросить настройки</button>
 </aside>
 <div>
@@ -58,7 +63,7 @@ main{max-width:1400px;margin:auto;padding:28px 20px 50px}.intro{margin-bottom:24
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 const host=document.getElementById('scene');
-let scene,camera,renderer,controls,roomGroup,color='#d8d0bf';
+let scene,camera,renderer,controls,roomGroup,color='#d8d0bf',floorTexture=null,wallTexture=null,floorObjectUrl=null,wallObjectUrl=null;
 const $=id=>document.getElementById(id);
 function val(id){return Math.max(.01,Number($(id).value)||.01)}
 function init(){
@@ -73,14 +78,14 @@ function init(){
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(host);resize();
  function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();build();
 }
-function tileMaterial(c){return new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:.02,side:THREE.DoubleSide})}
+function tileMaterial(c,texture){return new THREE.MeshStandardMaterial({color:texture?'#ffffff':c,map:texture||null,roughness:.72,metalness:.02,side:THREE.DoubleSide})}
 function build(){
  if(!roomGroup)return;
  while(roomGroup.children.length){const o=roomGroup.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()}
  const L=val('length'),W=val('width'),H=val('height'),tw=val('tileW')/1000,th=val('tileH')/1000,g=val('grout')/1000;
  const base=new THREE.MeshStandardMaterial({color:'#49443b',roughness:1,side:THREE.DoubleSide});
  const groutMat=new THREE.MeshStandardMaterial({color:'#36342f',roughness:1,side:THREE.DoubleSide});
- const floorMat=tileMaterial(color);const wallMat=tileMaterial(color);
+ const floorMat=tileMaterial(color,floorTexture);const wallMat=tileMaterial(color,wallTexture);
  function tiledPlane(w,h,material,px,py,pz,rotation,offset=0){
   const group=new THREE.Group();group.position.set(px,py,pz);group.rotation.set(...rotation);roomGroup.add(group);
   const cols=Math.ceil(w/(tw+g)),rows=Math.ceil(h/(th+g));
@@ -121,12 +126,36 @@ function updateStats(){
  $('wallTiles').textContent=w+' шт.';
 }
 function refresh(){build()}
+function loadTilePhoto(inputId,surface){
+ const input=$(inputId),file=input.files&&input.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Выберите файл изображения.');input.value='';return}
+ if(file.size>12*1024*1024){alert('Фото слишком большое. Выберите изображение до 12 МБ.');input.value='';return}
+ const url=URL.createObjectURL(file),loader=new THREE.TextureLoader();
+ loader.load(url,texture=>{
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
+  texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  if(surface==='floor'){
+   if(floorTexture)floorTexture.dispose();if(floorObjectUrl)URL.revokeObjectURL(floorObjectUrl);
+   floorTexture=texture;floorObjectUrl=url;$('floorPhotoName').textContent=file.name;
+  }else{
+   if(wallTexture)wallTexture.dispose();if(wallObjectUrl)URL.revokeObjectURL(wallObjectUrl);
+   wallTexture=texture;wallObjectUrl=url;$('wallPhotoName').textContent=file.name;
+  }
+  refresh();
+ },undefined,()=>{
+  URL.revokeObjectURL(url);alert('Не удалось открыть это фото. Попробуйте другое изображение.');
+ });
+}
+$('floorPhoto').addEventListener('change',()=>loadTilePhoto('floorPhoto','floor'));
+$('wallPhoto').addEventListener('change',()=>loadTilePhoto('wallPhoto','wall'));
 ['length','width','height','door','tileW','tileH','grout','pattern','floor','walls','ceiling','grid'].forEach(id=>$(id).addEventListener('input',refresh));
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));refresh()}));
 $('front').onclick=()=>{camera.position.set(0,val('height')*.55,Math.max(val('length'),val('width'))*2.3);controls.target.set(0,val('height')*.42,0)};
 $('top').onclick=()=>{camera.position.set(0,Math.max(val('length'),val('width'))*2.2,.01);controls.target.set(0,0,0)};
 $('download').onclick=()=>{const a=document.createElement('a');a.download='evgeny-3d-preview.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
-$('reset').onclick=()=>{Object.assign($('length'),{value:3.2});$('width').value=2.4;$('height').value=2.7;$('tileW').value=600;$('tileH').value=600;$('grout').value=2;$('pattern').value='straight';$('door').value='yes';$('floor').checked=true;$('walls').checked=true;$('ceiling').checked=false;$('grid').checked=true;color='#d8d0bf';document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));refresh()};
+$('reset').onclick=()=>{if(floorTexture)floorTexture.dispose();if(wallTexture)wallTexture.dispose();if(floorObjectUrl)URL.revokeObjectURL(floorObjectUrl);if(wallObjectUrl)URL.revokeObjectURL(wallObjectUrl);floorTexture=wallTexture=floorObjectUrl=wallObjectUrl=null;$('floorPhoto').value='';$('wallPhoto').value='';$('floorPhotoName').textContent='Можно сделать фото камерой или выбрать из галереи.';$('wallPhotoName').textContent='Можно загрузить отдельный рисунок для стен.';Object.assign($('length'),{value:3.2});$('width').value=2.4;$('height').value=2.7;$('tileW').value=600;$('tileH').value=600;$('grout').value=2;$('pattern').value='straight';$('door').value='yes';$('floor').checked=true;$('walls').checked=true;$('ceiling').checked=false;$('grid').checked=true;color='#d8d0bf';document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));refresh()};
 try{init()}catch(e){host.innerHTML='<div class="error">Не удалось запустить 3D-просмотр. Проверьте подключение к интернету и обновите страницу.</div>';console.error(e)}
 </script>
 </body></html>
