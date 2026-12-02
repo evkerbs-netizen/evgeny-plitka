@@ -42,7 +42,7 @@ main{max-width:1400px;margin:auto;padding:28px 20px 50px}.intro{margin-bottom:24
 <section class="group"><h2>04 / Фото вашей плитки</h2>
 <div class="field"><label for="floorPhoto">Фото плитки для пола</label><input id="floorPhoto" type="file" accept="image/*" capture="environment"><div class="unit" id="floorPhotoName">Можно сделать фото камерой или выбрать из галереи.</div></div>
 <div class="field" style="margin-top:12px"><label for="wallPhoto">Фото плитки для стен</label><input id="wallPhoto" type="file" accept="image/*" capture="environment"><div class="unit" id="wallPhotoName">Можно загрузить отдельный рисунок для стен.</div></div>
-<div class="unit" style="margin-top:10px">Лучше фотографировать одну плитку целиком, прямо сверху, при ровном освещении. Фото обрабатывается в браузере и не отправляется на сервер.</div>
+<div class="fields" style="margin-top:12px"><div class="field"><label for="floorRotation">Поворот фото пола</label><select id="floorRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div><div class="field"><label for="wallRotation">Поворот фото стен</label><select id="wallRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div></div><div class="unit" style="margin-top:10px">Сфотографируйте одну плитку целиком, прямо сверху, при ровном освещении. Её рисунок будет повторяться на каждой плитке. Фото обрабатывается в браузере и не отправляется на сервер.</div>
 </section>
 <section class="group"><h2>05 / Вид комнаты</h2><div class="checks"><label><input id="ceiling" type="checkbox"> Показать потолок</label><label><input id="grid" type="checkbox" checked> Показать швы</label></div></section>
 <button class="smallbtn" id="reset" style="width:100%">Сбросить настройки</button>
@@ -81,17 +81,18 @@ function init(){
 function tileMaterial(c,texture){return new THREE.MeshStandardMaterial({color:texture?'#ffffff':c,map:texture||null,roughness:.72,metalness:.02,side:THREE.DoubleSide})}
 function build(){
  if(!roomGroup)return;
- while(roomGroup.children.length){const o=roomGroup.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose()}
+ while(roomGroup.children.length){const o=roomGroup.children.pop();o.traverse(child=>{child.geometry?.dispose();if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material?.dispose()})}
  const L=val('length'),W=val('width'),H=val('height'),tw=val('tileW')/1000,th=val('tileH')/1000,g=val('grout')/1000;
  const base=new THREE.MeshStandardMaterial({color:'#49443b',roughness:1,side:THREE.DoubleSide});
  const groutMat=new THREE.MeshStandardMaterial({color:'#36342f',roughness:1,side:THREE.DoubleSide});
  const floorMat=tileMaterial(color,floorTexture);const wallMat=tileMaterial(color,wallTexture);
  function tiledPlane(w,h,material,px,py,pz,rotation,offset=0){
   const group=new THREE.Group();group.position.set(px,py,pz);group.rotation.set(...rotation);roomGroup.add(group);
-  const cols=Math.ceil(w/(tw+g)),rows=Math.ceil(h/(th+g));
-  const max=5000,stepX=w/Math.min(cols,100),stepY=h/Math.min(rows,100);
+  const seam=$('grid').checked?g:0;
+  const cols=Math.ceil(w/(tw+seam)),rows=Math.ceil(h/(th+seam));
+  const stepX=w/Math.min(cols,100),stepY=h/Math.min(rows,100);
   const nx=Math.min(cols,100),ny=Math.min(rows,100);
-  const geo=new THREE.PlaneGeometry(Math.max(.005,stepX-g*.65),Math.max(.005,stepY-g*.65));
+  const geo=new THREE.PlaneGeometry(Math.max(.005,stepX-seam*.65),Math.max(.005,stepY-seam*.65));
   const meshMat=material.clone();
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
    const m=new THREE.Mesh(geo,meshMat);m.position.set(-w/2+stepX*(x+.5)+(y%2&&$('pattern').value==='brick'?stepX*.5:0),-h/2+stepY*(y+.5),.003);group.add(m);
@@ -135,6 +136,7 @@ function loadTilePhoto(inputId,surface){
  loader.load(url,texture=>{
   texture.colorSpace=THREE.SRGBColorSpace;
   texture.wrapS=THREE.ClampToEdgeWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
+  texture.center.set(.5,.5);texture.rotation=THREE.MathUtils.degToRad(Number($(surface==='floor'?'floorRotation':'wallRotation').value));texture.needsUpdate=true;
   texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
   if(surface==='floor'){
    if(floorTexture)floorTexture.dispose();if(floorObjectUrl)URL.revokeObjectURL(floorObjectUrl);
@@ -148,6 +150,7 @@ function loadTilePhoto(inputId,surface){
   URL.revokeObjectURL(url);alert('Не удалось открыть это фото. Попробуйте другое изображение.');
  });
 }
+['floorRotation','wallRotation'].forEach(id=>$(id).addEventListener('change',()=>{const t=id==='floorRotation'?floorTexture:wallTexture;if(t){t.rotation=THREE.MathUtils.degToRad(Number($(id).value));t.needsUpdate=true;refresh()}}));
 $('floorPhoto').addEventListener('change',()=>loadTilePhoto('floorPhoto','floor'));
 $('wallPhoto').addEventListener('change',()=>loadTilePhoto('wallPhoto','wall'));
 ['length','width','height','door','tileW','tileH','grout','pattern','floor','walls','ceiling','grid'].forEach(id=>$(id).addEventListener('input',refresh));
@@ -155,7 +158,7 @@ document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{
 $('front').onclick=()=>{camera.position.set(0,val('height')*.55,Math.max(val('length'),val('width'))*2.3);controls.target.set(0,val('height')*.42,0)};
 $('top').onclick=()=>{camera.position.set(0,Math.max(val('length'),val('width'))*2.2,.01);controls.target.set(0,0,0)};
 $('download').onclick=()=>{const a=document.createElement('a');a.download='evgeny-3d-preview.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
-$('reset').onclick=()=>{if(floorTexture)floorTexture.dispose();if(wallTexture)wallTexture.dispose();if(floorObjectUrl)URL.revokeObjectURL(floorObjectUrl);if(wallObjectUrl)URL.revokeObjectURL(wallObjectUrl);floorTexture=wallTexture=floorObjectUrl=wallObjectUrl=null;$('floorPhoto').value='';$('wallPhoto').value='';$('floorPhotoName').textContent='Можно сделать фото камерой или выбрать из галереи.';$('wallPhotoName').textContent='Можно загрузить отдельный рисунок для стен.';Object.assign($('length'),{value:3.2});$('width').value=2.4;$('height').value=2.7;$('tileW').value=600;$('tileH').value=600;$('grout').value=2;$('pattern').value='straight';$('door').value='yes';$('floor').checked=true;$('walls').checked=true;$('ceiling').checked=false;$('grid').checked=true;color='#d8d0bf';document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));refresh()};
+$('reset').onclick=()=>{if(floorTexture)floorTexture.dispose();if(wallTexture)wallTexture.dispose();if(floorObjectUrl)URL.revokeObjectURL(floorObjectUrl);if(wallObjectUrl)URL.revokeObjectURL(wallObjectUrl);floorTexture=wallTexture=floorObjectUrl=wallObjectUrl=null;$('floorPhoto').value='';$('wallPhoto').value='';$('floorPhotoName').textContent='Можно сделать фото камерой или выбрать из галереи.';$('wallPhotoName').textContent='Можно загрузить отдельный рисунок для стен.';Object.assign($('length'),{value:3.2});$('width').value=2.4;$('height').value=2.7;$('tileW').value=600;$('tileH').value=600;$('grout').value=2;$('pattern').value='straight';$('floorRotation').value='0';$('wallRotation').value='0';$('door').value='yes';$('floor').checked=true;$('walls').checked=true;$('ceiling').checked=false;$('grid').checked=true;color='#d8d0bf';document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));refresh()};
 try{init()}catch(e){host.innerHTML='<div class="error">Не удалось запустить 3D-просмотр. Проверьте подключение к интернету и обновите страницу.</div>';console.error(e)}
 </script>
 </body></html>
