@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10100f">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 <title>EVGENY 3D STUDIO — визуализация плитки</title>
 <style>
 :root{color-scheme:dark;--bg:#10100f;--panel:#1b1a17;--line:#39352b;--gold:#d8b66b;--text:#f4f0e7;--muted:#b8b1a2}
@@ -60,8 +63,8 @@ main{max-width:1400px;margin:auto;padding:28px 20px 50px}.intro{margin-bottom:24
 </div>
 </main>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const host=document.getElementById('scene');
 let scene,camera,renderer,controls,roomGroup,color='#d8d0bf',floorTexture=null,wallTexture=null,floorObjectUrl=null,wallObjectUrl=null;
 const $=id=>document.getElementById(id);
@@ -109,8 +112,8 @@ function build(){
  if($('ceiling').checked){const ceil=new THREE.Mesh(new THREE.PlaneGeometry(L,W),base);ceil.rotation.x=Math.PI/2;ceil.position.y=H;roomGroup.add(ceil)}
  // door opening graphic on back wall (visual placeholder, not removed from tile count)
  if($('door').value==='yes'){
-  const door=new THREE.Mesh(new THREE.PlaneGeometry(.82,2.05),new THREE.MeshStandardMaterial({color:'#29231b',roughness:.9}));door.position.set(-L*.27,1.025,-W/2-.012);roomGroup.add(door);
-  const frame=new THREE.EdgesGeometry(new THREE.BoxGeometry(.86,2.09,.025));const line=new THREE.LineSegments(frame,new THREE.LineBasicMaterial({color:'#b99a61'}));line.position.set(-L*.27,1.045,-W/2-.025);roomGroup.add(line);
+  const door=new THREE.Mesh(new THREE.PlaneGeometry(.82,2.05),new THREE.MeshStandardMaterial({color:'#29231b',roughness:.9}));door.position.set(-L*.27,1.025,-W/2+.012);roomGroup.add(door);
+  const frame=new THREE.EdgesGeometry(new THREE.BoxGeometry(.86,2.09,.025));const line=new THREE.LineSegments(frame,new THREE.LineBasicMaterial({color:'#b99a61'}));line.position.set(-L*.27,1.045,-W/2+.025);roomGroup.add(line);
  }
  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L,H,W)),new THREE.LineBasicMaterial({color:0x766747,transparent:true,opacity:.55}));edges.position.y=H/2;roomGroup.add(edges);
  controls.target.set(0,H*.42,0);
