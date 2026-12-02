@@ -118,7 +118,7 @@ function makeFixture(type){
  if(type==='pipe'){w=.11;d=.11;h=2.5;addPart(group,new THREE.CylinderGeometry(.055,.055,h,20),metal,0,h/2,0)}
  if(type==='box'||type==='column'){w=type==='box'?.45:.35;d=type==='box'?.35:.35;h=type==='box'?2.2:2.5;addPart(group,new THREE.BoxGeometry(w,h,d),fixtureMaterial('#77736b'),0,h/2,0)}
  if(type==='ledge'){w=1;d=.35;h=.18;addPart(group,new THREE.BoxGeometry(w,h,d),fixtureMaterial('#8a8173'),0,h/2,0)}
- group.userData={type,w,d,h};return group;
+ group.userData={type,w,d,h,baseW:w,baseD:d,baseH:h};return group;
 }
 function syncInspector(){
  const o=selectedFixture;if(!o){$('fixtureHint').textContent='Объект не выбран. Добавьте предмет или нажмите на него в 3D-сцене.';return}
@@ -135,10 +135,8 @@ function updateFixture(){
  const o=selectedFixture;if(!o)return;const p=o.userData;
  o.position.x=Number($('objX').value)||0;o.position.z=Number($('objZ').value)||0;
  p.w=Math.max(.05,Number($('objW').value)||.05);p.d=Math.max(.05,Number($('objD').value)||.05);p.h=Math.max(.05,Number($('objH').value)||.05);
+ o.scale.set(p.w/p.baseW,p.h/p.baseH,p.d/p.baseD);
  o.rotation.y=THREE.MathUtils.degToRad(Number($('objRot').value)||0);
- // Rebuild selected primitive at its edited dimensions, preserving type and location.
- const pos=o.position.clone(),rot=o.rotation.y,type=p.type;fixtureGroup.remove(o);fixtures=fixtures.filter(x=>x!==o);
- const n=makeFixture(type);n.userData={...n.userData,w:p.w,d:p.d,h:p.h};n.scale.set(p.w/(n.userData.w||p.w),p.h/(n.userData.h||p.h),p.d/(n.userData.d||p.d));n.position.copy(pos);n.rotation.y=rot;fixtureGroup.add(n);fixtures.push(n);selectedFixture=n;
 }
 function removeFixture(){if(!selectedFixture)return;fixtureGroup.remove(selectedFixture);fixtures=fixtures.filter(x=>x!==selectedFixture);selectedFixture=null;syncInspector()}
 
@@ -223,7 +221,7 @@ document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{
 $('front').onclick=()=>{camera.position.set(0,val('height')*.55,Math.max(val('length'),val('width'))*2.3);controls.target.set(0,val('height')*.42,0)};
 $('top').onclick=()=>{camera.position.set(0,Math.max(val('length'),val('width'))*2.2,.01);controls.target.set(0,0,0)};
 $('download').onclick=()=>{const a=document.createElement('a');a.download='evgeny-3d-preview.png';a.href=renderer.domElement.toDataURL('image/png');a.click()};
-$('reset').onclick=()=>{if(floorTexture)floorTexture.dispose();if(wallTexture)wallTexture.dispose();if(floorObjectUrl)URL.revokeObjectURL(floorObjectUrl);if(wallObjectUrl)URL.revokeObjectURL(wallObjectUrl);floorTexture=wallTexture=floorObjectUrl=wallObjectUrl=null;$('floorPhoto').value='';$('wallPhoto').value='';$('floorPhotoName').textContent='Откроется выбор: галерея, камера или приложение «Файлы».';$('wallPhotoName').textContent='Можно загрузить отдельный рисунок для стен.';Object.assign($('length'),{value:3.2});$('width').value=2.4;$('height').value=2.7;$('tileW').value=600;$('tileH').value=600;$('grout').value=2;$('pattern').value='straight';$('floorRotation').value='0';$('wallRotation').value='0';$('door').value='yes';$('floor').checked=true;$('walls').checked=true;$('ceiling').checked=false;$('grid').checked=true;color='#d8d0bf';document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));refresh()};
+$('reset').onclick=()=>{if(floorTexture)floorTexture.dispose();if(wallTexture)wallTexture.dispose();if(floorObjectUrl)URL.revokeObjectURL(floorObjectUrl);if(wallObjectUrl)URL.revokeObjectURL(wallObjectUrl);floorTexture=wallTexture=floorObjectUrl=wallObjectUrl=null;if(fixtureGroup){fixtureGroup.clear();fixtures=[];selectedFixture=null;syncInspector()}$('floorPhoto').value='';$('wallPhoto').value='';$('floorPhotoName').textContent='Откроется выбор: галерея, камера или приложение «Файлы».';$('wallPhotoName').textContent='Можно загрузить отдельный рисунок для стен.';Object.assign($('length'),{value:3.2});$('width').value=2.4;$('height').value=2.7;$('tileW').value=600;$('tileH').value=600;$('grout').value=2;$('pattern').value='straight';$('floorRotation').value='0';$('wallRotation').value='0';$('door').value='yes';$('floor').checked=true;$('walls').checked=true;$('ceiling').checked=false;$('grid').checked=true;color='#d8d0bf';document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));refresh()};
 try{init()}catch(e){host.innerHTML='<div class="error">Не удалось запустить 3D-просмотр. Проверьте подключение к интернету и обновите страницу.</div>';console.error(e)}
 </script>
 </body></html>
