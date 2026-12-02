@@ -94,17 +94,24 @@ function calc(){
  }
  state.points.forEach((p,i)=>{
   if($('wallTile').value!=='yes')return;
-  const L=wallLen(i),nX=Math.ceil(L/stepX),nY=Math.ceil(state.height/stepY),opens=state.openings.filter(o=>o.wall===i);
-  for(let r=0;r<nY;r++)for(let c=0;c<nX;c++){
-   const x=c*stepX,y=r*stepY,w=Math.max(0,Math.min(tw,L-x)),h=Math.max(0,Math.min(th,state.height-y));if(!w||!h)continue;
-   const bx=[x,x+w,...opens.flatMap(o=>[Math.max(x,o.offset),Math.min(x+w,o.offset+o.w)])].filter(v=>v>=x&&v<=x+w).sort((a,b)=>a-b);
-   const by=[y,y+h,...opens.flatMap(o=>[Math.max(y,o.sill),Math.min(y+h,o.sill+o.h)])].filter(v=>v>=y&&v<=y+h).sort((a,b)=>a-b);
-   const ux=[...new Set(bx)],uy=[...new Set(by)];let fragment=0;
-   for(let xi=0;xi<ux.length-1;xi++)for(let yi=0;yi<uy.length-1;yi++){
-    const x1=ux[xi],x2=ux[xi+1],y1=uy[yi],y2=uy[yi+1],cx=(x1+x2)/2,cy=(y1+y2)/2;
-    if(opens.some(o=>cx>o.offset&&cx<o.offset+o.w&&cy>o.sill&&cy<o.sill+o.h))continue;
-    const fw=x2-x1,fh=y2-y1;if(fw<1||fh<1)continue;
-    const full=fw===tw&&fh===th;state.cuts.push({zone:'Стена '+(i+1),row:r+1,col:c+1+'-'+(++fragment),w:Math.round(fw),h:Math.round(fh),area:Math.round(fw*fh),type:full?'Целая':'Подрезка'});
+  const L=wallLen(i),nY=Math.ceil(state.height/stepY),opens=state.openings.filter(o=>o.wall===i),bond=$('pattern').value;
+  for(let r=0;r<nY;r++){
+   const shift=bond==='brick'?(r%2)*stepX/2:bond==='third'?(r%3)*stepX/3:0;
+   const start=-shift,cols=Math.ceil((L+shift)/stepX);
+   for(let c=0;c<cols;c++){
+    const x=start+c*stepX,y=r*stepY,w=Math.max(0,Math.min(tw,L-x)),h=Math.max(0,Math.min(th,state.height-y));if(!w||!h)continue;
+    const bx=[x,x+w,...opens.flatMap(o=>[Math.max(x,o.offset),Math.min(x+w,o.offset+o.w)])].filter(v=>v>=x&&v<=x+w).sort((a,b)=>a-b);
+    const by=[y,y+h,...opens.flatMap(o=>[Math.max(y,o.sill),Math.min(y+h,o.sill+o.h)])].filter(v=>v>=y&&v<=y+h).sort((a,b)=>a-b);
+    const ux=[...new Set(bx)],uy=[...new Set(by)],pieces=[];
+    for(let xi=0;xi<ux.length-1;xi++)for(let yi=0;yi<uy.length-1;yi++){
+     const x1=ux[xi],x2=ux[xi+1],y1=uy[yi],y2=uy[yi+1],cx=(x1+x2)/2,cy=(y1+y2)/2;
+     if(opens.some(o=>cx>o.offset&&cx<o.offset+o.w&&cy>o.sill&&cy<o.sill+o.h))continue;
+     const fw=x2-x1,fh=y2-y1;if(fw<1||fh<1)continue;
+     pieces.push({x:Math.round(x1),y:Math.round(y1),w:Math.round(fw),h:Math.round(fh),area:Math.round(fw*fh)});
+    }
+    if(!pieces.length)continue;
+    const area=pieces.reduce((sum,p)=>sum+p.area,0),full=Math.abs(area-tw*th)<1;
+    state.cuts.push({zone:'Стена '+(i+1),row:r+1,col:c+1,w:Math.round(Math.max(...pieces.map(p=>p.x+p.w))-Math.min(...pieces.map(p=>p.x))),h:Math.round(Math.max(...pieces.map(p=>p.y+p.h))-Math.min(...pieces.map(p=>p.y))),area,type:full?'Целая':'Подрезка',pieces});
     if(full)whole++;else cut++;
    }
   }
