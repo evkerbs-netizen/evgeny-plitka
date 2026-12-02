@@ -28,7 +28,7 @@
  <div class="row quickactions"><button id="quickCreate" class="primary">Создать комнату и перейти к плану</button><button id="showAdvanced">Мне нужны точные настройки</button></div>
  <div id="quickMessage" class="hint" aria-live="polite">Можно будет добавить дверь, сантехнику и фотографию плитки на следующих шагах.</div>
 </section>
-<div class="tabs" role="tablist"><button data-tab="room" aria-selected="true">01 Помещение</button><button data-tab="plan" aria-selected="false">02 План 2D</button><button data-tab="scene" aria-selected="false">03 3D-модель</button><button data-tab="walls" aria-selected="false">04 Развёртки</button><button data-tab="tiles" aria-selected="false">05 Плитка</button><button data-tab="report" aria-selected="false">06 Расчёт и раскрой</button></div>
+<div class="tabs" role="tablist"><button data-tab="room" aria-selected="true">01 Помещение</button><button data-tab="plan" aria-selected="false">02 План 2D</button><button data-tab="scene" aria-selected="false">03 3D-модель</button><button data-tab="walls" aria-selected="false">04 Развёртки</button><button data-tab="tiles" aria-selected="false">05 Плитка</button><button data-tab="report" aria-selected="false">06 Расчёт и раскрой</button><button data-tab="electric" aria-selected="false">07 Электрика</button></div>
 <div class="layout"><aside class="panel">
 <section class="section" id="roomControls"><h3>Геометрия помещения · мм</h3><div class="grid2"><div class="field"><label>Высота стен</label><input id="roomH" type="number" min="100" value="2700"></div><div class="field"><label>Толщина стен</label><input id="wallT" type="number" min="50" value="120"></div><div class="field"><label>Плитка ширина</label><input id="tileW" type="number" min="20" value="600"></div><div class="field"><label>Плитка высота</label><input id="tileH" type="number" min="20" value="600"></div><div class="field"><label>Ширина шва</label><input id="grout" type="number" min="0" step=".5" value="2"></div><div class="field"><label>Запас, %</label><input id="waste" type="number" min="0" max="50" value="10"></div><div class="field"><label>Фото / текстура плитки</label><input id="tileTexture" type="file" accept="image/*"></div></div><div class="hint" id="textureStatus">Текстура не загружена</div><div class="hint">Контур — координаты вершин в миллиметрах по часовой стрелке. Можно задать Г-образную комнату и многоугольник.</div><label class="hint">Вершины X,Y (мм), одна точка на строку</label><textarea id="points" rows="6" spellcheck="false">0,0
 3200,0
@@ -44,7 +44,39 @@
 <div class="view" id="view-scene"><div id="stage"><div class="hint">Перетаскивание мышью — вращение · колесо — масштаб</div></div></div>
 <div class="view" id="view-walls"><div class="field" style="max-width:280px"><label>Выберите стену</label><select id="elevationWall"></select></div><canvas id="elevation" style="width:100%;height:480px;background:#151613;margin-top:10px"></canvas></div>
 <div class="view" id="view-tiles"><p class="muted">Плиточная сетка, раскладка и подрезки по каждой стене и полу.</p><div class="tablewrap"><table id="tileTable"><thead><tr><th>Зона</th><th>Плитка целая</th><th>Подрезка</th><th>Отверстия/проёмы</th><th>Площадь, м²</th></tr></thead><tbody></tbody></table></div></div>
-<div class="view" id="view-report"><div class="statgrid" id="stats"></div><h3 style="padding:0 14px">Ведомость плитки и подрезки</h3><div class="tablewrap"><table id="cutTable"><thead><tr><th>Зона</th><th>Ряд</th><th>Колонка</th><th>Ширина, мм</th><th>Высота, мм</th><th>Тип</th></tr></thead><tbody></tbody></table></div><div class="actions" style="padding:14px"><button id="csv">Экспорт CSV</button><button id="jsonReport">JSON отчёт</button></div></div>
+<div class="view" id="view-electric">
+ <div class="notice">Предварительная смета и подбор сечения для оценки объёма работ. Это не проект электроснабжения: окончательный выбор кабеля, автомата, УЗО/дифавтомата и способа прокладки должен проверить квалифицированный электрик по местным нормам, условиям монтажа, длине линии и падению напряжения.</div>
+ <h3>Параметры линии</h3>
+ <div class="grid2">
+  <div class="field"><label>Название линии</label><input id="elName" value="Розеточная группа"></div>
+  <div class="field"><label>Назначение</label><select id="elUse"><option value="socket">Розетки</option><option value="light">Освещение</option><option value="appliance">Отдельный прибор</option><option value="other">Другая линия</option></select></div>
+  <div class="field"><label>Мощность нагрузки, кВт</label><input id="elPower" type="number" min="0.01" step="0.1" value="3.5"></div>
+  <div class="field"><label>Напряжение, В</label><select id="elVoltage"><option value="230">230 В · однофазная</option><option value="400">400 В · трёхфазная (оценка)</option></select></div>
+  <div class="field"><label>Длина трассы в одну сторону, м</label><input id="elLength" type="number" min="0" step="0.5" value="20"></div>
+  <div class="field"><label>Запас кабеля, %</label><input id="elReserve" type="number" min="0" max="100" value="10"></div>
+  <div class="field"><label>Количество точек</label><input id="elPoints" type="number" min="0" step="1" value="6"></div>
+  <div class="field"><label>Материал жил</label><select id="elMetal"><option value="cu">Медь</option><option value="al">Алюминий</option></select></div>
+  <div class="field"><label>Способ прокладки</label><select id="elRoute"><option>В штробе / трубе</option><option>В кабель-канале</option><option>Открыто по поверхности</option><option>В утеплителе / сложные условия</option></select></div>
+  <div class="field"><label>Число жил</label><select id="elCores"><option value="3">3 жилы</option><option value="2">2 жилы</option><option value="5">5 жил</option></select></div>
+ </div>
+ <h3 style="margin-top:18px">Цены для сметы · ₽</h3>
+ <div class="grid2">
+  <div class="field"><label>Кабель за 1 м</label><input id="elCablePrice" type="number" min="0" value="120"></div>
+  <div class="field"><label>Работа за 1 м трассы</label><input id="elWorkMeter" type="number" min="0" value="180"></div>
+  <div class="field"><label>Работа за 1 точку</label><input id="elWorkPoint" type="number" min="0" value="700"></div>
+  <div class="field"><label>Подключение / сборка щита</label><input id="elPanelWork" type="number" min="0" value="2500"></div>
+  <div class="field"><label>Прочие материалы, ₽</label><input id="elOther" type="number" min="0" value="1000"></div>
+ </div>
+ <div class="actions" style="margin:14px 0"><button class="primary" id="elCalc">Рассчитать электрику</button><button id="elReset">Сбросить пример</button></div>
+ <div class="statgrid" id="elStats">
+  <div class="stat"><small>Расчётный ток</small><strong id="elCurrent">—</strong></div>
+  <div class="stat"><small>Ориентир сечения</small><strong id="elSection">—</strong></div>
+  <div class="stat"><small>Кабель с запасом</small><strong id="elCableLength">—</strong></div>
+  <div class="stat"><small>Ориентир стоимости</small><strong id="elTotal">—</strong></div>
+ </div>
+ <div id="elBreakdown" class="notice" aria-live="polite">Заполните параметры линии и нажмите «Рассчитать электрику».</div>
+ <p class="hint">Смета учитывает кабель, прокладку по длине, монтаж точек, подключение щита и прочие материалы. Не включает автоматически автоматы, УЗО/дифавтоматы, коробки, подрозетники, штробление, заделку и сложные проходы — добавьте их в «Прочие материалы» или отдельной строкой сметы.</p>
+</div><div class="view" id="view-report"><div class="statgrid" id="stats"></div><h3 style="padding:0 14px">Ведомость плитки и подрезки</h3><div class="tablewrap"><table id="cutTable"><thead><tr><th>Зона</th><th>Ряд</th><th>Колонка</th><th>Ширина, мм</th><th>Высота, мм</th><th>Тип</th></tr></thead><tbody></tbody></table></div><div class="actions" style="padding:14px"><button id="csv">Экспорт CSV</button><button id="jsonReport">JSON отчёт</button></div></div>
 </div></div></main>
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -312,7 +344,7 @@ function applyRoom(){
  if(invalid.length){$('geomStatus').innerHTML='<span class="danger">Изменение не применено: '+invalid.length+' проём(а/ов) не помещаются на новых стенах или по высоте. Удалите или исправьте их.</span>';return}
  state.points=p;state.height=nextHeight;setWallOptions();rebuild()
 }
-function switchTab(tab){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));const titles={room:'Параметры помещения',plan:'План помещения · 2D',scene:'Объёмная модель · 3D',walls:'Развёртка стены',tiles:'Раскладка плитки',report:'Расчёт и ведомость раскроя'};$('viewTitle').textContent=titles[tab];if(tab==='plan')renderPlan();if(tab==='scene'){if(!scene)init3D();rebuild3D()}if(tab==='walls')renderElevation();if(tab==='tiles'||tab==='report')rebuild()}
+function switchTab(tab){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));const titles={room:'Параметры помещения',plan:'План помещения · 2D',scene:'Объёмная модель · 3D',walls:'Развёртка стены',tiles:'Раскладка плитки',report:'Расчёт и ведомость раскроя',electric:'Расчёт электрики · материалы и работа'};$('viewTitle').textContent=titles[tab];if(tab==='plan')renderPlan();if(tab==='scene'){if(!scene)init3D();rebuild3D()}if(tab==='walls')renderElevation();if(tab==='tiles'||tab==='report')rebuild()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 $('rect').onclick=()=>{$('points').value='0,0\n3200,0\n3200,2400\n0,2400'};$('lshape').onclick=()=>{$('points').value='0,0\n3600,0\n3600,1600\n2200,1600\n2200,2800\n0,2800'};$('applyRoom').onclick=applyRoom;$('addOpening').onclick=addOpening;$('addFixture').onclick=addFixture;let draggingFixture=null,dragPlanMap=null;
 function getPlanMap(){const c=$('plan'),w=c.clientWidth,h=c.clientHeight,xs=state.points.map(p=>p[0]),ys=state.points.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min((w-80)/(maxX-minX),(h-80)/(maxY-minY)),ox=(w-(maxX-minX)*scale)/2-minX*scale,oy=(h-(maxY-minY)*scale)/2-minY*scale;return {scale,ox,oy}}
@@ -321,6 +353,30 @@ $('plan').addEventListener('pointerdown',e=>{const p=planPoint(e);for(let i=stat
 $('plan').addEventListener('pointermove',e=>{if(!draggingFixture)return;const o=state.fixtures.find(x=>x.id===draggingFixture);if(!o)return;const p=planPoint(e),candidate={...o,x:Math.round(p[0]),y:Math.round(p[1])},others=state.fixtures.filter(x=>x.id!==o.id);if(fixtureInside(candidate)&&!others.some(x=>fixtureOverlap(candidate,x))){o.x=candidate.x;o.y=candidate.y;renderPlan()}});
 function finishPlanDrag(){if(!draggingFixture)return;draggingFixture=null;renderLists();rebuild()}
 $('plan').addEventListener('pointerup',finishPlanDrag);$('plan').addEventListener('pointercancel',finishPlanDrag);
+
+function calculateElectrical(){
+ const val=id=>Number($(id).value),power=val('elPower'),voltage=val('elVoltage'),length=val('elLength'),reserve=val('elReserve'),points=val('elPoints');
+ const invalid=[power,voltage,length,reserve,points].some(x=>!Number.isFinite(x))||power<=0||length<0||reserve<0||reserve>100||points<0||!Number.isInteger(points);
+ if(invalid){$('elBreakdown').textContent='Проверьте мощность, длину, запас и количество точек.';return}
+ const current=power*1000/(voltage===400?Math.sqrt(3)*voltage:voltage);
+ const material=$('elMetal').value,base=material==='cu'?[1.5,2.5,4,6,10,16]:[2.5,4,6,10,16,25];
+ const limits=voltage===400?[10,16,25,32,40,63]:[10,16,25,32,40,63];
+ const idx=limits.findIndex(a=>current<=a);
+ const section=idx<0?null:base[idx],cableLength=length*(1+reserve/100);
+ const cable=val('elCablePrice')*cableLength,route=val('elWorkMeter')*length,pointCost=val('elWorkPoint')*points,panel=val('elPanelWork'),other=val('elOther');
+ const total=cable+route+pointCost+panel+other;
+ const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+ $('elCurrent').textContent=current.toFixed(1)+' А';
+ $('elSection').textContent=section?section+' мм²':'Нужен отдельный расчёт';
+ $('elCableLength').textContent=cableLength.toFixed(1)+' м';
+ $('elTotal').textContent=rub(total);
+ $('elBreakdown').innerHTML='<b>Предварительная ведомость:</b><br>Кабель ('+cableLength.toFixed(1)+' м): '+rub(cable)+'<br>Прокладка ('+length+' м): '+rub(route)+'<br>Монтаж точек ('+points+'): '+rub(pointCost)+'<br>Подключение щита: '+rub(panel)+'<br>Прочие материалы: '+rub(other)+'<br><b>Итого ориентировочно: '+rub(total)+'</b><br><br>Линия: '+$('elName').value+' · '+$('elUse').selectedOptions[0].text+' · '+$('elRoute').value+' · '+$('elCores').value+' жил(ы).';
+ if(!section)$('elBreakdown').innerHTML+='<br><span class="danger">Ток выше упрощённого диапазона калькулятора — требуется отдельный инженерный расчёт.</span>';
+ $('elBreakdown').innerHTML+='<br><span class="muted">Сечение — только грубый ориентир по току. Не рассчитаны допустимый ток по способу прокладки, падение напряжения, ток КЗ, петля фаза-ноль, защита, группировка кабелей и температурные поправки. Не использовать как монтажное решение.</span>';
+}
+$('elCalc').onclick=calculateElectrical;
+$('elReset').onclick=()=>{[['elName','Розеточная группа'],['elUse','socket'],['elPower','3.5'],['elVoltage','230'],['elLength','20'],['elReserve','10'],['elPoints','6'],['elMetal','cu'],['elRoute','В штробе / трубе'],['elCores','3'],['elCablePrice','120'],['elWorkMeter','180'],['elWorkPoint','700'],['elPanelWork','2500'],['elOther','1000']].forEach(([id,v])=>$(id).value=v);calculateElectrical()};
+['elPower','elVoltage','elLength','elReserve','elPoints','elMetal','elCablePrice','elWorkMeter','elWorkPoint','elPanelWork','elOther','elUse','elRoute','elCores','elName'].forEach(id=>$(id).addEventListener('change',calculateElectrical));
 $('recalc').onclick=rebuild;$('elevationWall').onchange=renderElevation;
 ['roomH','wallT','tileW','tileH','grout','waste','pattern','anchor','floorTile','wallTile'].forEach(id=>$(id).addEventListener('change',()=>{state.height=num('roomH');state.thickness=num('wallT');if(state.height<100||state.thickness<50){$('geomStatus').textContent='Высота должна быть не менее 100 мм, толщина стены — не менее 50 мм.';return}rebuild()}));
 function projectData(){return {...state,settings:{height:num('roomH'),thickness:num('wallT'),tileW:num('tileW'),tileH:num('tileH'),grout:num('grout'),waste:num('waste'),pattern:$('pattern').value,anchor:$('anchor').value,floorTile:$('floorTile').value,wallTile:$('wallTile').value,textureDataURL:state.textureDataURL}}}
