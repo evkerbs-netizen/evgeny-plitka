@@ -46,7 +46,7 @@ function clipPolyRect(poly,x1,y1,x2,y2){
   {inside:p=>p[0]>=x1,inter:(a,b)=>{const t=(x1-a[0])/(b[0]-a[0]);return [x1,a[1]+t*(b[1]-a[1])]}},
   {inside:p=>p[0]<=x2,inter:(a,b)=>{const t=(x2-a[0])/(b[0]-a[0]);return [x2,a[1]+t*(b[1]-a[1])]}},
   {inside:p=>p[1]>=y1,inter:(a,b)=>{const t=(y1-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),y1]}},
-  {inside:p=>p[1]<=y2,inter:(a,b)=>{const t=(y2-a[1])/(b[1]-a[1]);return [a[0]+t*(b[1]-a[1]),y2]}}
+  {inside:p=>p[1]<=y2,inter:(a,b)=>{const t=(y2-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),y2]}}
  ];
  for(const e of edges){const input=out;out=[];if(!input.length)break;let p=input[input.length-1];for(const q of input){const ip=e.inside(p),iq=e.inside(q);if(iq){if(!ip)out.push(e.inter(p,q));out.push(q)}else if(ip)out.push(e.inter(p,q));p=q}}
  return out;
