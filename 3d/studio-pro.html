@@ -33,7 +33,22 @@ const names={door:'Дверь',window:'Окно',hatch:'Люк',pipe:'Труба
 const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),wallLen=i=>dist(state.points[i],state.points[(i+1)%state.points.length]),fmt=n=>Math.round(n).toLocaleString('ru-RU');
 function polygonArea(p){return Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2}
 function intersects(a,b,c,d){const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
-function validate(p){if(p.length<3)return 'Нужно минимум 3 вершины';if(p.some(v=>!v.every(Number.isFinite)))return 'Координаты должны быть числами';if(polygonArea(p)<10000)return 'Площадь слишком мала';for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){if(Math.abs(i-j)<=1||(i===0&&j===p.length-1))continue;if(intersects(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))return 'Контур самопересекается';}return ''}
+function validate(p){
+ if(!Array.isArray(p)||p.length<3)return 'Нужно минимум 3 вершины';
+ if(p.some(v=>!Array.isArray(v)||v.length!==2||!v.every(Number.isFinite)))return 'Координаты должны быть числами';
+ const eps=0.01;
+ for(let i=0;i<p.length;i++)if(dist(p[i],p[(i+1)%p.length])<eps)return 'Есть повторяющиеся соседние точки или ребро нулевой длины';
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)if(dist(p[i],p[j])<eps)return 'Повторяющиеся вершины недопустимы';
+ if(polygonArea(p)<10000)return 'Площадь слишком мала';
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const onSeg=(a,b,q)=>Math.abs(cross(a,b,q))<eps&&q[0]>=Math.min(a[0],b[0])-eps&&q[0]<=Math.max(a[0],b[0])+eps&&q[1]>=Math.min(a[1],b[1])-eps&&q[1]<=Math.max(a[1],b[1])+eps;
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
+  const adjacent=j===i+1||(i===0&&j===p.length-1),a=p[i],b=p[(i+1)%p.length],c=p[j],d=p[(j+1)%p.length];
+  if(adjacent){const shared=j===i+1?b:a,other1=j===i+1?a:b,other2=j===i+1?d:c;if(Math.abs(cross(shared,other1,other2))<eps&&((other1[0]-shared[0])*(other2[0]-shared[0])+(other1[1]-shared[1])*(other2[1]-shared[1]))>0)return 'Соседние рёбра накладываются друг на друга';continue;}
+  if(intersects(a,b,c,d)||onSeg(a,b,c)||onSeg(a,b,d)||onSeg(c,d,a)||onSeg(c,d,b))return 'Контур самопересекается или рёбра касаются друг друга';
+ }
+ return '';
+}
 function parsePoints(){return $('points').value.trim().split(/\n+/).map(x=>x.split(/[;,\s]+/).map(Number))}
 function setWallOptions(){const opts=state.points.map((p,i)=>'<option value="'+i+'">Стена '+(i+1)+' · '+fmt(wallLen(i))+' мм</option>').join('');$('openingWall').innerHTML=opts;$('elevationWall').innerHTML=opts}
 function addOpening(){const wall=num('openingWall'),o={id:crypto.randomUUID(),wall,type:$('openingType').value,offset:num('openingOffset'),w:num('openingW'),h:num('openingH'),sill:num('openingSill')};if(!o.w||!o.h||o.offset+o.w>wallLen(wall)||o.sill+o.h>state.height){alert('Проём выходит за границы стены или имеет нулевой размер.');return}if(state.openings.some(x=>x.wall===wall&&o.offset<x.offset+x.w&&o.offset+o.w>x.offset&&o.sill<x.sill+x.h&&o.sill+o.h>x.sill)){alert('Проёмы пересекаются.');return}state.openings.push(o);renderLists();rebuild()}
@@ -137,9 +152,9 @@ function applyRoom(){
 function switchTab(tab){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));const titles={room:'Параметры помещения',plan:'План помещения · 2D',scene:'Объёмная модель · 3D',walls:'Развёртка стены',tiles:'Раскладка плитки',report:'Расчёт и ведомость раскроя'};$('viewTitle').textContent=titles[tab];if(tab==='plan')renderPlan();if(tab==='scene'){if(!scene)init3D();rebuild3D()}if(tab==='walls')renderElevation();if(tab==='tiles'||tab==='report')rebuild()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 $('rect').onclick=()=>{$('points').value='0,0\n3200,0\n3200,2400\n0,2400'};$('lshape').onclick=()=>{$('points').value='0,0\n3600,0\n3600,1600\n2200,1600\n2200,2800\n0,2800'};$('applyRoom').onclick=applyRoom;$('addOpening').onclick=addOpening;$('addFixture').onclick=addFixture;$('recalc').onclick=rebuild;$('elevationWall').onchange=renderElevation;
-['roomH','wallT','tileW','tileH','grout','waste','pattern','anchor','floorTile','wallTile'].forEach(id=>$(id).addEventListener('change',()=>{state.height=num('roomH');rebuild()}));
+['roomH','wallT','tileW','tileH','grout','waste','pattern','anchor','floorTile','wallTile'].forEach(id=>$(id).addEventListener('change',()=>{state.height=num('roomH');state.thickness=num('wallT');if(state.height<100||state.thickness<50){$('geomStatus').textContent='Высота должна быть не менее 100 мм, толщина стены — не менее 50 мм.';return}rebuild()}));
 function projectData(){return {...state,settings:{height:num('roomH'),thickness:num('wallT'),tileW:num('tileW'),tileH:num('tileH'),grout:num('grout'),waste:num('waste'),pattern:$('pattern').value,anchor:$('anchor').value,floorTile:$('floorTile').value,wallTile:$('wallTile').value}}}
-function restoreProject(d){if(!d||!Array.isArray(d.points))throw Error('Некорректный проект');const err=validate(d.points);if(err)throw Error(err);state.points=d.points;state.height=Number(d.height)||2700;state.thickness=Number(d.thickness)||120;state.openings=Array.isArray(d.openings)?d.openings:[];state.fixtures=Array.isArray(d.fixtures)?d.fixtures:[];$('points').value=state.points.map(p=>p.join(',')).join('\\n');$('roomH').value=state.height;$('wallT').value=state.thickness;if(d.settings)Object.entries(d.settings).forEach(([k,v])=>{const id={thickness:'wallT'}[k]||k;if($(id))$(id).value=v});setWallOptions();renderLists();rebuild()}
+function restoreProject(d){if(!d||!Array.isArray(d.points))throw Error('Некорректный проект');const err=validate(d.points);if(err)throw Error(err);state.points=d.points;state.height=Number(d.height)||2700;state.thickness=Number(d.thickness)||120;state.openings=Array.isArray(d.openings)?d.openings:[];state.fixtures=Array.isArray(d.fixtures)?d.fixtures:[];$('points').value=state.points.map(p=>p.join(',')).join('\\n');$('roomH').value=state.height;$('wallT').value=state.thickness;if(d.settings)Object.entries(d.settings).forEach(([k,v])=>{const id={thickness:'wallT'}[k]||k;if($(id))$(id).value=v});state.height=num('roomH');state.thickness=num('wallT');setWallOptions();renderLists();rebuild()}
 $('save').onclick=()=>{localStorage.setItem('evgeny-studio-pro',JSON.stringify(projectData()));alert('Проект сохранён на этом устройстве.')};
 $('export').onclick=()=>download('evgeny-studio-project.json',JSON.stringify(projectData(),null,2),'application/json');
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(f)restoreProject(JSON.parse(await f.text()))}catch(err){alert('Не удалось импортировать проект: '+err.message)}finally{e.target.value=''}};
