@@ -1,0 +1,12 @@
+{
+  "name": "evgeny-3d-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "test:geometry": "node --test tests/geometry.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

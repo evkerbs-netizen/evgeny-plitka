@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10100f">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<title>EVGENY 3D STUDIO PRO</title>
+<style>
+:root{color-scheme:dark;--bg:#10100f;--panel:#1b1a17;--panel2:#222019;--line:#39352b;--gold:#d8b66b;--text:#f4f0e7;--muted:#b8b1a2;--red:#c76e62}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}button{background:#29271f;border:1px solid #65563a;color:var(--text);padding:9px 12px;border-radius:8px;cursor:pointer}button.primary{background:var(--gold);color:#17130b;font-weight:800}button:disabled{opacity:.4}input,select,textarea{width:100%;background:#11110f;border:1px solid #494335;border-radius:7px;color:var(--text);padding:9px;min-width:0}header{height:62px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}header b{letter-spacing:.14em}a{color:var(--gold);text-decoration:none}main{max-width:1500px;margin:auto;padding:22px}.hero{display:flex;justify-content:space-between;gap:15px;align-items:end;margin-bottom:18px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:800}.hero h1{font-size:clamp(25px,4vw,40px);margin:4px 0}.hero p{color:var(--muted);margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}.tabs button[aria-selected=true]{background:var(--gold);color:#17130b;font-weight:800}.layout{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px;align-items:start}.panel,.work{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}.panel{padding:16px;max-height:calc(100vh - 175px);overflow:auto}.section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}.section:last-child{border:0;margin:0;padding:0}.section h3{font-size:14px;margin:0 0 12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 4px}.field small{color:#8e887b}.muted{color:var(--muted)}.hint{font-size:11px;color:var(--muted);margin-top:8px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.list{display:grid;gap:7px}.item{display:grid;grid-template-columns:1fr 62px 62px 32px;gap:5px;align-items:center}.item input{padding:7px}.item button{padding:6px}.workhead{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.view{display:none;padding:12px}.view.active{display:block}#stage{height:min(67vh,680px);min-height:380px;background:radial-gradient(ellipse at center,#343027,#151512);position:relative}#stage canvas{width:100%;height:100%;display:block}#plan{width:100%;height:min(67vh,680px);min-height:380px;background:#151613;border-radius:8px;touch-action:pan-y}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px;border-top:1px solid var(--line)}.stat{background:#141410;padding:11px;border-radius:8px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:20px;color:var(--gold)}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--gold);position:sticky;top:0;background:var(--panel)}.tablewrap{overflow:auto;max-height:55vh}.badge{color:var(--gold)}.notice{padding:10px;background:#29251b;border:1px solid #65563a;border-radius:8px;color:#e8d6ae;font-size:12px;margin-top:10px}.danger{color:#e89a8f}.hidden{display:none!important}
+.modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#1b1a17;border:1px solid var(--line);border-radius:10px}.modebar button{padding:7px 12px}.modebar button[aria-pressed=true]{background:var(--gold);color:#17130b;font-weight:800}.modebar #modeHelp{color:var(--muted);font-size:12px;flex-basis:100%}.quickstart{background:linear-gradient(135deg,#242117,#191916);border:1px solid #65563a;border-radius:13px;padding:18px;margin-top:12px}.quickstart h2{font-size:20px;margin:4px 0}.quickstart p{color:var(--muted);margin:0 0 14px}.quickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.quickactions{margin-top:14px;flex-wrap:wrap}.quickactions button{flex:0 1 auto}.quickstart .hint{margin-top:10px}.guided{margin-top:16px;padding-top:14px;border-top:1px solid #65563a}.guidedhead{display:flex;justify-content:space-between;gap:8px}.guidedhead span{color:var(--gold);font-size:12px}.stepbuttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.stepbuttons button{padding:8px 4px;font-size:12px}.stepbuttons button.active{border-color:var(--gold);color:var(--gold);background:#332d1e}.guidedactions{margin-top:10px;flex-wrap:wrap}.beginner .panel{display:none}.beginner.guided-edit .panel{display:block}.beginner.guided-edit .panel .section{display:none}.beginner.guided-edit[data-guide-step="room"] #roomControls,.beginner.guided-edit[data-guide-step="opening"] #openingControls,.beginner.guided-edit[data-guide-step="fixture"] #fixtureControls,.beginner.guided-edit[data-guide-step="tile"] #tileControls{display:block}.beginner.guided-edit .layout{grid-template-columns:minmax(0,1fr)  minmax(0,1.4fr)}@media(max-width:900px){.beginner.guided-edit .layout{grid-template-columns:1fr}.stepbuttons{grid-template-columns:1fr 1fr}}.beginner .panel{display:none}.beginner .layout{grid-template-columns:minmax(0,1fr)}.beginner .pro-only{display:none!important}.beginner .tabs button[data-tab="walls"],.beginner .tabs button[data-tab="tiles"]{display:none}@media(max-width:650px){.quickgrid{grid-template-columns:1fr 1fr}.quickactions button{width:100%}}@media(max-width:900px){main{padding:14px}.layout{grid-template-columns:1fr}.panel{max-height:none;order:2}.work{order:1}.hero{display:block}.actions{margin-top:12px}#stage,#plan{height:55vh;min-height:320px}.statgrid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><header><b>EVGENY / HOME ENGINEERING</b><a href="../">← На главную</a></header><main>
+<div class="hero"><div><div class="eyebrow">PROFESSIONAL TILE WORKSPACE</div><h1>EVGENY 3D STUDIO PRO</h1><p>Единая модель помещения · геометрия · раскладка · расчёты · ведомость</p></div><div class="actions"><button id="save">Сохранить</button><button id="export">Экспорт проекта</button><button id="importBtn">Импорт</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"><button class="primary" id="print">Печать / PDF</button></div></div>
+<div class="modebar"><span class="muted">Режим работы</span><button id="simpleMode" class="primary" aria-pressed="true">Простой</button><button id="proMode" aria-pressed="false">Профессиональный</button><span id="modeHelp">Пошаговое создание проекта — программа заполнит технические параметры за вас.</span></div>
+<section id="quickStart" class="quickstart">
+ <div><div class="eyebrow">БЫСТРЫЙ СТАРТ</div><h2>Создадим помещение за минуту</h2><p>Введите внутренние размеры комнаты. Остальные инструменты можно настроить позже.</p></div>
+ <div class="quickgrid">
+  <div class="field"><label>Длина комнаты, мм</label><input id="quickLength" type="number" min="100" value="3200"></div>
+  <div class="field"><label>Ширина комнаты, мм</label><input id="quickWidth" type="number" min="100" value="2400"></div>
+  <div class="field"><label>Высота стен, мм</label><input id="quickHeight" type="number" min="100" value="2700"></div>
+  <div class="field"><label>Размер плитки, мм</label><select id="quickTile"><option value="300">300 × 300</option><option value="600" selected>600 × 600</option><option value="1200">1200 × 600</option><option value="other">Указать позже</option></select></div>
+ </div>
+ <div id="guidedSteps" class="guided hidden">
+  <div class="guidedhead"><b>Ваш проект · пошаговая настройка</b><span id="guidedProgress">Шаг 1 из 4</span></div>
+  <div class="stepbuttons">
+   <button data-guide="room" class="active">1. Комната</button><button data-guide="opening">2. Дверь</button><button data-guide="fixture">3. Сантехника</button><button data-guide="tile">4. Плитка</button>
+  </div>
+  <div id="guidedDescription" class="hint">Комната создана. При необходимости уточните её размеры.</div>
+  <div class="row guidedactions"><button id="guidedEdit">Открыть настройки шага</button><button id="guidedNext" class="primary">Следующий шаг</button></div>
+ </div>
+ <div class="row quickactions"><button id="quickCreate" class="primary">Создать комнату и перейти к плану</button><button id="showAdvanced">Мне нужны точные настройки</button></div>
+ <div id="quickMessage" class="hint" aria-live="polite">Можно будет добавить дверь, сантехнику и фотографию плитки на следующих шагах.</div>
+</section>
+<div class="tabs" role="tablist"><button data-tab="room" aria-selected="true">01 Помещение</button><button data-tab="plan" aria-selected="false">02 План 2D</button><button data-tab="scene" aria-selected="false">03 3D-модель</button><button data-tab="walls" aria-selected="false">04 Развёртки</button><button data-tab="tiles" aria-selected="false">05 Плитка</button><button data-tab="report" aria-selected="false">06 Расчёт и раскрой</button><button data-tab="electric" aria-selected="false">07 Электрика</button></div>
+<div class="layout"><aside class="panel">
+<section class="section" id="roomControls"><h3>Геометрия помещения · мм</h3><div class="grid2"><div class="field"><label>Высота стен</label><input id="roomH" type="number" min="100" value="2700"></div><div class="field"><label>Толщина стен</label><input id="wallT" type="number" min="50" value="120"></div><div class="field"><label>Плитка ширина</label><input id="tileW" type="number" min="20" value="600"></div><div class="field"><label>Плитка высота</label><input id="tileH" type="number" min="20" value="600"></div><div class="field"><label>Ширина шва</label><input id="grout" type="number" min="0" step=".5" value="2"></div><div class="field"><label>Запас, %</label><input id="waste" type="number" min="0" max="50" value="10"></div><div class="field"><label>Фото / текстура плитки</label><input id="tileTexture" type="file" accept="image/*"></div></div><div class="hint" id="textureStatus">Текстура не загружена</div><div class="hint">Контур — координаты вершин в миллиметрах по часовой стрелке. Можно задать Г-образную комнату и многоугольник.</div><label class="hint">Вершины X,Y (мм), одна точка на строку</label><textarea id="points" rows="6" spellcheck="false">0,0
+3200,0
+3200,2400
+0,2400</textarea><div class="row" style="margin-top:8px"><button id="rect">Прямоугольник</button><button id="lshape">Г-образная</button></div><button id="applyRoom" class="primary" style="width:100%;margin-top:8px">Применить контур</button><div id="geomStatus" class="hint"></div></section>
+<section class="section" id="openingControls"><h3>Дверь и отверстия</h3><div class="grid2"><div class="field"><label>Стена №</label><select id="openingWall"></select></div><div class="field"><label>Тип</label><select id="openingType"><option value="door">Дверь</option><option value="window">Окно</option><option value="hatch">Люк</option><option value="pipe">Труба</option><option value="socket">Розетка</option><option value="custom">Отверстие</option></select></div><div class="field"><label>Смещение от угла</label><input id="openingOffset" type="number" value="300"></div><div class="field"><label>Ширина</label><input id="openingW" type="number" value="800"></div><div class="field"><label>Высота</label><input id="openingH" type="number" value="2050"></div><div class="field"><label>Низ от пола</label><input id="openingSill" type="number" value="0"></div></div><button id="addOpening" class="primary" style="width:100%;margin-top:8px">＋ Добавить проём</button><div id="openingsList" class="list" style="margin-top:9px"></div><div class="hint">Проёмы вычитаются из плиточной площади и учитываются в стеновой геометрии. Для круглых отверстий укажите диаметр как ширину и высоту.</div></section>
+<section class="section" id="fixtureControls"><h3>Сантехника и мебель</h3><div class="grid2"><div class="field"><label>Тип объекта</label><select id="fixtureType"><option value="toilet">Унитаз</option><option value="bath">Ванна</option><option value="shower">Душ</option><option value="sink">Раковина / тумба</option><option value="washer">Стиральная машина</option><option value="cabinet">Шкаф</option><option value="pipe">Стояк / труба</option><option value="box">Короб / ниша</option><option value="column">Колонна</option><option value="plinth">Подиум</option></select></div><div class="field"><label>Ширина × глубина × высота</label><input id="fixtureDims" value="600,600,800"></div><div class="field"><label>Центр объекта X,Y (мм)</label><input id="fixturePos" value="500,500"></div><div class="field"><label>Поворот, °</label><input id="fixtureRot" type="number" value="0"></div></div><button id="addFixture" style="width:100%;margin-top:8px">＋ Добавить объект</button><div id="fixturesList" class="list" style="margin-top:9px"></div></section>
+<section class="section" id="tileControls"><h3>Плитка и раскладка</h3><div class="grid2"><div class="field"><label>Рисунок</label><select id="pattern"><option value="straight">Прямая</option><option value="brick">Вразбежку 1/2</option><option value="third">Вразбежку 1/3</option><option value="diagonal">Диагональная · предварительная оценка</option></select></div><div class="field"><label>Стартовая точка</label><select id="anchor"><option value="center">От центра</option><option value="corner">От угла</option></select></div><div class="field"><label>Плитка пола</label><select id="floorTile"><option value="yes">Да</option><option value="no">Нет</option></select></div><div class="field"><label>Плитка стен</label><select id="wallTile"><option value="yes">Да</option><option value="no">Нет</option></select></div></div><button id="recalc" class="primary" style="width:100%;margin-top:8px">Пересчитать раскладку</button></section>
+</aside>
+<div class="work"><div class="workhead"><b id="viewTitle">Параметры помещения</b><span class="muted" id="scaleInfo">Все размеры в мм</span></div>
+<div class="view active" id="view-room"><p class="muted">Задайте контур комнаты, высоту стен, проёмы и предметы. Все остальные виды строятся из этой модели.</p><div class="notice">Модель предназначена для предварительного проектирования и расчёта. Перед резкой и укладкой контрольные размеры нужно сверять на объекте.</div></div>
+<div class="view" id="view-plan"><canvas id="plan"></canvas></div>
+<div class="view" id="view-scene"><div id="stage"><div class="hint">Перетаскивание мышью — вращение · колесо — масштаб</div></div></div>
+<div class="view" id="view-walls"><div class="field" style="max-width:280px"><label>Выберите стену</label><select id="elevationWall"></select></div><canvas id="elevation" style="width:100%;height:480px;background:#151613;margin-top:10px"></canvas></div>
+<div class="view" id="view-tiles"><p class="muted">Плиточная сетка, раскладка и подрезки по каждой стене и полу.</p><div class="tablewrap"><table id="tileTable"><thead><tr><th>Зона</th><th>Плитка целая</th><th>Подрезка</th><th>Отверстия/проёмы</th><th>Площадь, м²</th></tr></thead><tbody></tbody></table></div></div>
+<div class="section" style="margin:12px 0">
+ <h3>Электроточки на плане помещения</h3>
+ <div class="grid2">
+  <div class="field"><label>Стена №</label><select id="epWall"></select></div>
+  <div class="field"><label>Тип точки</label><select id="epType"><option value="socket">Розетка</option><option value="switch">Выключатель</option><option value="light">Светильник</option><option value="junction">Распредкоробка</option><option value="panel">Электрощит</option><option value="data">Интернет / слаботочка</option></select></div>
+  <div class="field"><label>Отступ от начала стены, мм</label><input id="epOffset" type="number" min="0" value="500"></div>
+  <div class="field"><label>Высота от пола, мм</label><input id="epHeight" type="number" min="0" value="300"></div>
+ </div>
+ <button id="epAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить точку на стену</button>
+ <div id="epList" class="list" style="margin-top:10px"></div>
+ <p class="hint">Точки сохраняются в проекте и отображаются на плане. Для привязки к конкретной высоте и трассе кабеля смотри отдельную ведомость линий.</p>
+</div>
+<div class="section">
+ <h3>Электрические линии и кабельные трассы</h3>
+ <div class="grid2">
+  <div class="field"><label>Название линии</label><input id="ecName" value="Розеточная группа 1"></div>
+  <div class="field"><label>Тип линии</label><select id="ecType"><option>Розеточная</option><option>Освещение</option><option>Отдельный прибор</option><option>Слаботочная</option></select></div>
+  <div class="field"><label>Мощность, кВт</label><input id="ecPower" type="number" min="0.01" step="0.1" value="3.5"></div>
+  <div class="field"><label>Длина трассы, м</label><input id="ecLength" type="number" min="0" step="0.5" value="20"></div>
+  <div class="field"><label>Сечение кабеля, мм²</label><select id="ecSection"><option>1.5</option><option selected>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option></select></div>
+  <div class="field"><label>Кабель, ₽/м</label><input id="ecPrice" type="number" min="0" value="120"></div>
+  <div class="field"><label>Монтаж, ₽/м</label><input id="ecLabor" type="number" min="0" value="180"></div>
+  <div class="field"><label>Запас, %</label><input id="ecReserve" type="number" min="0" max="100" value="10"></div>
+ </div>
+ <button id="ecAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить линию в смету</button>
+ <div id="ecList" class="list" style="margin-top:10px"></div>
+ <div class="statgrid" id="ecStats">
+  <div class="stat"><small>Линий</small><strong id="ecCount">0</strong></div>
+  <div class="stat"><small>Кабеля с запасом</small><strong id="ecMeters">0 м</strong></div>
+  <div class="stat"><small>Точки</small><strong id="ecPoints">0</strong></div>
+  <div class="stat"><small>Материалы + прокладка</small><strong id="ecTotal">0 ₽</strong></div>
+ </div>
+</div>
+<div class="view" id="view-electric">
+ <div class="notice">Предварительная смета и подбор сечения для оценки объёма работ. Это не проект электроснабжения: окончательный выбор кабеля, автомата, УЗО/дифавтомата и способа прокладки должен проверить квалифицированный электрик по местным нормам, условиям монтажа, длине линии и падению напряжения.</div>
+ <h3>Параметры линии</h3>
+ <div class="grid2">
+  <div class="field"><label>Название линии</label><input id="elName" value="Розеточная группа"></div>
+  <div class="field"><label>Назначение</label><select id="elUse"><option value="socket">Розетки</option><option value="light">Освещение</option><option value="appliance">Отдельный прибор</option><option value="other">Другая линия</option></select></div>
+  <div class="field"><label>Мощность нагрузки, кВт</label><input id="elPower" type="number" min="0.01" step="0.1" value="3.5"></div>
+  <div class="field"><label>Напряжение, В</label><select id="elVoltage"><option value="230">230 В · однофазная</option><option value="400">400 В · трёхфазная (оценка)</option></select></div>
+  <div class="field"><label>Длина трассы в одну сторону, м</label><input id="elLength" type="number" min="0" step="0.5" value="20"></div>
+  <div class="field"><label>Запас кабеля, %</label><input id="elReserve" type="number" min="0" max="100" value="10"></div>
+  <div class="field"><label>Количество точек</label><input id="elPoints" type="number" min="0" step="1" value="6"></div>
+  <div class="field"><label>Материал жил</label><select id="elMetal"><option value="cu">Медь</option><option value="al">Алюминий</option></select></div>
+  <div class="field"><label>Способ прокладки</label><select id="elRoute"><option>В штробе / трубе</option><option>В кабель-канале</option><option>Открыто по поверхности</option><option>В утеплителе / сложные условия</option></select></div>
+  <div class="field"><label>Число жил</label><select id="elCores"><option value="3">3 жилы</option><option value="2">2 жилы</option><option value="5">5 жил</option></select></div>
+ </div>
+ <h3 style="margin-top:18px">Цены для сметы · ₽</h3>
+ <div class="grid2">
+  <div class="field"><label>Кабель за 1 м</label><input id="elCablePrice" type="number" min="0" value="120"></div>
+  <div class="field"><label>Работа за 1 м трассы</label><input id="elWorkMeter" type="number" min="0" value="180"></div>
+  <div class="field"><label>Работа за 1 точку</label><input id="elWorkPoint" type="number" min="0" value="700"></div>
+  <div class="field"><label>Подключение / сборка щита</label><input id="elPanelWork" type="number" min="0" value="2500"></div>
+  <div class="field"><label>Прочие материалы, ₽</label><input id="elOther" type="number" min="0" value="1000"></div>
+ </div>
+ <div class="actions" style="margin:14px 0"><button class="primary" id="elCalc">Рассчитать электрику</button><button id="elReset">Сбросить пример</button></div>
+ <div class="statgrid" id="elStats">
+  <div class="stat"><small>Расчётный ток</small><strong id="elCurrent">—</strong></div>
+  <div class="stat"><small>Ориентир сечения</small><strong id="elSection">—</strong></div>
+  <div class="stat"><small>Кабель с запасом</small><strong id="elCableLength">—</strong></div>
+  <div class="stat"><small>Ориентир стоимости</small><strong id="elTotal">—</strong></div>
+ </div>
+ <div id="elBreakdown" class="notice" aria-live="polite">Заполните параметры линии и нажмите «Рассчитать электрику».</div>
+ <p class="hint">Смета учитывает кабель, прокладку по длине, монтаж точек, подключение щита и прочие материалы. Не включает автоматически автоматы, УЗО/дифавтоматы, коробки, подрозетники, штробление, заделку и сложные проходы — добавьте их в «Прочие материалы» или отдельной строкой сметы.</p>
+</div><div class="view" id="view-report"><div class="statgrid" id="stats"></div><h3 style="padding:0 14px">Ведомость плитки и подрезки</h3><div class="tablewrap"><table id="cutTable"><thead><tr><th>Зона</th><th>Ряд</th><th>Колонка</th><th>Ширина, мм</th><th>Высота, мм</th><th>Тип</th></tr></thead><tbody></tbody></table></div><div class="actions" style="padding:14px"><button id="csv">Экспорт CSV</button><button id="jsonReport">JSON отчёт</button></div></div>
+</div></div></main>
+<script type="module">
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+document.body.classList.add('beginner');
+const $=id=>document.getElementById(id),num=id=>Math.max(0,Number($(id).value)||0),state={points:[[0,0],[3200,0],[3200,2400],[0,2400]],height:2700,thickness:120,openings:[],fixtures:[],selectedWall:0,tiles:[],cuts:[],floorArea:0,wallArea:0,textureDataURL:'',electricalPoints:[],electricalCircuits:[]};
+const names={door:'Дверь',window:'Окно',hatch:'Люк',pipe:'Труба',socket:'Розетка',custom:'Отверстие',toilet:'Унитаз',bath:'Ванна',shower:'Душ',sink:'Раковина',washer:'Стиральная машина',cabinet:'Шкаф',box:'Короб',column:'Колонна',plinth:'Подиум'};
+const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),wallLen=i=>dist(state.points[i],state.points[(i+1)%state.points.length]),fmt=n=>Math.round(n).toLocaleString('ru-RU');
+function polygonArea(p){return Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2}
+function intersects(a,b,c,d){const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
+function validate(p){
+ if(!Array.isArray(p)||p.length<3)return 'Нужно минимум 3 вершины';
+ if(p.some(v=>!Array.isArray(v)||v.length!==2||!v.every(Number.isFinite)))return 'Координаты должны быть числами';
+ const eps=0.01;
+ for(let i=0;i<p.length;i++)if(dist(p[i],p[(i+1)%p.length])<eps)return 'Есть повторяющиеся соседние точки или ребро нулевой длины';
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)if(dist(p[i],p[j])<eps)return 'Повторяющиеся вершины недопустимы';
+ if(polygonArea(p)<10000)return 'Площадь слишком мала';
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const onSeg=(a,b,q)=>Math.abs(cross(a,b,q))<eps&&q[0]>=Math.min(a[0],b[0])-eps&&q[0]<=Math.max(a[0],b[0])+eps&&q[1]>=Math.min(a[1],b[1])-eps&&q[1]<=Math.max(a[1],b[1])+eps;
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
+  const adjacent=j===i+1||(i===0&&j===p.length-1),a=p[i],b=p[(i+1)%p.length],c=p[j],d=p[(j+1)%p.length];
+  if(adjacent){const shared=j===i+1?b:a,other1=j===i+1?a:b,other2=j===i+1?d:c;if(Math.abs(cross(shared,other1,other2))<eps&&((other1[0]-shared[0])*(other2[0]-shared[0])+(other1[1]-shared[1])*(other2[1]-shared[1]))>0)return 'Соседние рёбра накладываются друг на друга';continue;}
+  if(intersects(a,b,c,d)||onSeg(a,b,c)||onSeg(a,b,d)||onSeg(c,d,a)||onSeg(c,d,b))return 'Контур самопересекается или рёбра касаются друг друга';
+ }
+ return '';
+}
+function setMode(mode){
+ const beginner=mode==='simple';document.body.classList.toggle('beginner',beginner);
+ $('simpleMode').setAttribute('aria-pressed',String(beginner));$('proMode').setAttribute('aria-pressed',String(!beginner));
+ $('simpleMode').classList.toggle('primary',beginner);$('proMode').classList.toggle('primary',!beginner);
+ $('quickStart').classList.toggle('hidden',!beginner);
+ $('modeHelp').textContent=beginner?'Пошаговое создание проекта — программа заполнит технические параметры за вас.':'Все геометрические и плиточные параметры доступны для точной настройки.';
+}
+$('simpleMode').onclick=()=>setMode('simple');$('proMode').onclick=()=>setMode('pro');
+const guideSteps=[
+ {id:'room',description:'Комната уже создана. Здесь можно изменить контур и высоту стен, если размеры нужно уточнить.',section:'roomControls',tab:'plan'},
+ {id:'opening',description:'Добавьте дверь, окно или отверстие: выберите стену, задайте ширину, высоту и расстояние от угла.',section:'openingControls',tab:'plan'},
+ {id:'fixture',description:'Добавьте ванну, душ, раковину или другую мебель. Укажите размеры и положение на плане.',section:'fixtureControls',tab:'plan'},
+ {id:'tile',description:'Выберите формат плитки, ширину шва и рисунок раскладки. Затем посмотрите 3D и расчёт.',section:'tileControls',tab:'tiles'}
+];
+let guideIndex=0;
+function showGuideStep(index){
+ guideIndex=Math.max(0,Math.min(guideSteps.length-1,index));const step=guideSteps[guideIndex];
+ $('guidedProgress').textContent='Шаг '+(guideIndex+1)+' из '+guideSteps.length;
+ $('guidedDescription').textContent=step.description;
+ document.body.dataset.guideStep=step.id;
+ document.querySelectorAll('[data-guide]').forEach(b=>b.classList.toggle('active',b.dataset.guide===step.id));
+ $('guidedNext').textContent=guideIndex===guideSteps.length-1?'Посмотреть результат':'Следующий шаг';
+}
+document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>showGuideStep(guideSteps.findIndex(s=>s.id===b.dataset.guide)));
+$('guidedEdit').onclick=()=>{document.body.classList.add('guided-edit');$('roomControls').scrollIntoView({behavior:'smooth',block:'start'});};
+$('guidedNext').onclick=()=>{
+ if(guideIndex===guideSteps.length-1){document.body.classList.remove('guided-edit');document.querySelector('[data-tab="report"]').click();return}
+ showGuideStep(guideIndex+1);document.body.classList.add('guided-edit');$('roomControls').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+$('showAdvanced').onclick=()=>{setMode('pro');$('roomControls').scrollIntoView({behavior:'smooth',block:'start'})};
+$('quickCreate').onclick=()=>{
+ const L=Number($('quickLength').value),W=Number($('quickWidth').value),H=Number($('quickHeight').value);
+ if(![L,W,H].every(Number.isFinite)||L<100||W<100||H<100||L>50000||W>50000||H>10000){$('quickMessage').textContent='Проверьте размеры: длина и ширина от 100 до 50 000 мм, высота от 100 до 10 000 мм.';return}
+ state.points=[[0,0],[L,0],[L,W],[0,W]];state.height=H;
+ $('points').value=state.points.map(p=>p.join(',')).join('\\n');$('roomH').value=H;
+ const tile=$('quickTile').value;if(tile!=='other'){$('tileW').value=tile;$('tileH').value=tile==='1200'?600:tile}
+ setWallOptions();$('geomStatus').textContent='Прямоугольное помещение создано.';renderLists();rebuild();
+ $('quickMessage').textContent='Готово! Комната создана. Теперь можно посмотреть план, 3D-модель или добавить дверь и сантехнику.';
+ $('guidedSteps').classList.remove('hidden');showGuideStep(0);document.body.classList.remove('guided-edit');document.querySelector('[data-tab="plan"]').click();
+};
+function parsePoints(){return $('points').value.trim().split(/\n+/).map(x=>x.split(/[;,\s]+/).map(Number))}
+function setWallOptions(){const opts=state.points.map((p,i)=>'<option value="'+i+'">Стена '+(i+1)+' · '+fmt(wallLen(i))+' мм</option>').join('');$('openingWall').innerHTML=opts;$('elevationWall').innerHTML=opts}
+function addOpening(){const wall=num('openingWall'),o={id:crypto.randomUUID(),wall,type:$('openingType').value,offset:num('openingOffset'),w:num('openingW'),h:num('openingH'),sill:num('openingSill')};if(!o.w||!o.h||o.offset+o.w>wallLen(wall)||o.sill+o.h>state.height){alert('Проём выходит за границы стены или имеет нулевой размер.');return}if(state.openings.some(x=>x.wall===wall&&o.offset<x.offset+x.w&&o.offset+o.w>x.offset&&o.sill<x.sill+x.h&&o.sill+o.h>x.sill)){alert('Проёмы пересекаются.');return}state.openings.push(o);renderLists();rebuild()}
+function fixtureCorners(o){const a=(o.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[-o.w/2,-o.d/2],[o.w/2,-o.d/2],[o.w/2,o.d/2],[-o.w/2,o.d/2]].map(([x,y])=>[o.x+x*c-y*s,o.y+x*s+y*c])}
+function pointOnSegment(p,a,b,eps=.01){const cross=(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]);return Math.abs(cross)<=eps&&p[0]>=Math.min(a[0],b[0])-eps&&p[0]<=Math.max(a[0],b[0])+eps&&p[1]>=Math.min(a[1],b[1])-eps&&p[1]<=Math.max(a[1],b[1])+eps}
+function pointInOrOnPoly(p,poly){return pointInPoly(p,poly)||poly.some((a,i)=>pointOnSegment(p,a,poly[(i+1)%poly.length]))}
+function segmentsProperlyCross(a,b,c,d){const orient=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const x=orient(a,b,c),y=orient(a,b,d),z=orient(c,d,a),w=orient(c,d,b);return ((x>0&&y<0)||(x<0&&y>0))&&((z>0&&w<0)||(z<0&&w>0))}
+function fixtureInside(o,poly=state.points){
+ const corners=fixtureCorners(o);
+ if(!corners.every(p=>pointInOrOnPoly(p,poly)))return false;
+ for(let i=0;i<corners.length;i++){
+  const a=corners[i],b=corners[(i+1)%corners.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  if(!pointInOrOnPoly(mid,poly))return false;
+  for(let j=0;j<poly.length;j++){
+   const p=poly[j],q=poly[(j+1)%poly.length];
+   if(segmentsProperlyCross(a,b,p,q))return false;
+  }
+ }
+ return true;
+}
+function fixtureOverlap(a,b){const axes=[];for(const o of [a,b]){const r=(o.rot||0)*Math.PI/180,c=Math.cos(r),s=Math.sin(r);axes.push([c,s],[-s,c])}const project=(pts,axis)=>pts.map(p=>p[0]*axis[0]+p[1]*axis[1]),pa=fixtureCorners(a),pb=fixtureCorners(b);return axes.every(axis=>{const x=project(pa,axis),y=project(pb,axis);return Math.max(...x)>Math.min(...y)+.01&&Math.max(...y)>Math.min(...x)+.01})}
+function fixturesOverlapAny(items){for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)if(fixtureOverlap(items[i],items[j]))return true;return false}
+function addFixture(){const [w,d,h]=$('fixtureDims').value.split(',').map(Number),[x,y]=$('fixturePos').value.split(',').map(Number),o={id:crypto.randomUUID(),type:$('fixtureType').value,w,d,h,x,y,rot:Number($('fixtureRot').value)||0};if([w,d,h,x,y,o.rot].some(v=>!Number.isFinite(v))||w<=0||d<=0||h<=0||h>state.height){alert('Проверьте габариты объекта и высоту: объект должен быть выше нуля и не выше стен.');return}if(!fixtureInside(o)){alert('Объект целиком должен находиться внутри контура помещения. Проверьте центр и поворот.');return}if(state.fixtures.some(x=>fixtureOverlap(o,x))){alert('Объект пересекается с уже размещённой сантехникой или мебелью.');return}state.fixtures.push(o);renderLists();rebuild()}
+function renderLists(){$('openingsList').innerHTML=state.openings.map(o=>'<div class="item"><span>'+names[o.type]+' · Стена '+(o.wall+1)+'</span><span>'+o.w+'×'+o.h+'</span><span>'+o.offset+' мм</span><button data-del-open="'+o.id+'">×</button></div>').join('')||'<span class="hint">Проёмов нет</span>';$('fixturesList').innerHTML=state.fixtures.map(o=>'<div class="item"><span>'+names[o.type]+'</span><span>'+o.w+'×'+o.d+'</span><span>'+o.x+','+o.y+'</span><button data-del-fixture="'+o.id+'">×</button></div>').join('')||'<span class="hint">Предметов нет</span>';document.querySelectorAll('[data-del-open]').forEach(b=>b.onclick=()=>{state.openings=state.openings.filter(x=>x.id!==b.dataset.delOpen);renderLists();rebuild()});document.querySelectorAll('[data-del-fixture]').forEach(b=>b.onclick=()=>{state.fixtures=state.fixtures.filter(x=>x.id!==b.dataset.delFixture);renderLists();rebuild()})}
+function wallOpenArea(i){return state.openings.filter(o=>o.wall===i).reduce((s,o)=>s+o.w*o.h,0)}
+function clipPolyRect(poly,x1,y1,x2,y2){
+ let out=poly;
+ const edges=[
+  {inside:p=>p[0]>=x1,inter:(a,b)=>{const t=(x1-a[0])/(b[0]-a[0]);return [x1,a[1]+t*(b[1]-a[1])]}},
+  {inside:p=>p[0]<=x2,inter:(a,b)=>{const t=(x2-a[0])/(b[0]-a[0]);return [x2,a[1]+t*(b[1]-a[1])]}},
+  {inside:p=>p[1]>=y1,inter:(a,b)=>{const t=(y1-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),y1]}},
+  {inside:p=>p[1]<=y2,inter:(a,b)=>{const t=(y2-a[1])/(b[1]-a[1]);return [a[0]+t*(b[0]-a[0]),y2]}}
+ ];
+ for(const e of edges){const input=out;out=[];if(!input.length)break;let p=input[input.length-1];for(const q of input){const ip=e.inside(p),iq=e.inside(q);if(iq){if(!ip)out.push(e.inter(p,q));out.push(q)}else if(ip)out.push(e.inter(p,q));p=q}}
+ return out;
+}
+function triangulate(poly){
+ const pts=poly.map(p=>[...p]),area=pts.reduce((s,p,i)=>s+p[0]*pts[(i+1)%pts.length][1]-pts[(i+1)%pts.length][0]*p[1],0);
+ if(Math.abs(area)<1e-7)return [];
+ const orient=Math.sign(area),ids=pts.map((_,i)=>i),tri=[];
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const inTri=(p,a,b,c)=>{const x=cross(a,b,p)*orient,y=cross(b,c,p)*orient,z=cross(c,a,p)*orient;return x>=-1e-7&&y>=-1e-7&&z>=-1e-7};
+ let guard=0;
+ while(ids.length>3&&guard++<pts.length*pts.length){
+  let found=false;
+  for(let k=0;k<ids.length;k++){
+   const ia=ids[(k+ids.length-1)%ids.length],ib=ids[k],ic=ids[(k+1)%ids.length],A=pts[ia],B=pts[ib],C=pts[ic];
+   if(cross(A,B,C)*orient<=1e-7)continue;
+   if(ids.some(id=>id!==ia&&id!==ib&&id!==ic&&inTri(pts[id],A,B,C)))continue;
+   tri.push([A,B,C]);ids.splice(k,1);found=true;break;
+  }
+  if(!found)return [];
+ }
+ if(ids.length===3)tri.push(ids.map(i=>pts[i]));
+ return tri;
+}
+function clipPolygonToTile(poly,x1,y1,x2,y2){
+ const fragments=triangulate(poly).map(t=>clipPolyRect(t,x1,y1,x2,y2)).filter(p=>p.length>=3&&polygonArea(p)>1e-7);
+ const area=fragments.reduce((sum,p)=>sum+polygonArea(p),0),all=fragments.flat();
+ return {area,fragments,bounds:all.length?{w:Math.max(...all.map(p=>p[0]))-Math.min(...all.map(p=>p[0])),h:Math.max(...all.map(p=>p[1]))-Math.min(...all.map(p=>p[1]))}:{w:0,h:0}};
+}
+function rotatePoint(p,a){const co=Math.cos(a),si=Math.sin(a);return [p[0]*co-p[1]*si,p[0]*si+p[1]*co]}
+function clipRotatedTile(poly,x,y,w,h,angle){const rotated=poly.map(p=>rotatePoint(p,angle)),clipped=clipPolygonToTile(rotated,x,y,x+w,y+h),fragments=clipped.fragments.map(r=>r.map(p=>rotatePoint(p,-angle))),all=fragments.flat();return {area:clipped.area,fragments,bounds:all.length?{w:Math.max(...all.map(p=>p[0]))-Math.min(...all.map(p=>p[0])),h:Math.max(...all.map(p=>p[1]))-Math.min(...all.map(p=>p[1]))}:{w:0,h:0}}}
+function clippedRotatedGridSegments(axis,value,min,max,poly,angle){const rotated=poly.map(p=>rotatePoint(p,angle)),lo=Math.min(...rotated.map(p=>p[1-axis])),hi=Math.max(...rotated.map(p=>p[1-axis]));return clippedGridSegments(axis,value,lo,hi,rotated).map(s=>{const a=axis===0?[value,s[0]]:[s[0],value],b=axis===0?[value,s[1]]:[s[1],value];return [rotatePoint(a,-angle),rotatePoint(b,-angle)]})}
+function calc(){
+ const tw=num('tileW'),th=num('tileH'),g=num('grout'),stepX=tw+g,stepY=th+g,waste=num('waste')/100;
+ state.floorArea=polygonArea(state.points);state.wallArea=state.points.reduce((sum,p,i)=>sum+wallLen(i)*state.height-wallOpenArea(i),0);
+ state.tiles=[];state.cuts=[];let whole=0,cut=0;
+ if($('floorTile').value==='yes'){
+  const pattern=$('pattern').value,angle=pattern==='diagonal'?Math.PI/4:0,work=angle?state.points.map(p=>rotatePoint(p,angle)):state.points,xs=work.map(p=>p[0]),ys=work.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const anchor=$('anchor').value,originX=anchor==='center'?minX-((maxX-minX)%stepX)/2:minX,originY=anchor==='center'?minY-((maxY-minY)%stepY)/2:minY;
+  const firstX=originX+Math.floor((minX-originX)/stepX)*stepX-stepX,firstY=originY+Math.floor((minY-originY)/stepY)*stepY-stepY;
+  let row=0;
+  for(let y=firstY;y<maxY;y+=stepY,row++){const shift=pattern==='brick'?(row%2)*stepX/2:pattern==='third'?(row%3)*stepX/3:0;let col=0;for(let x=firstX+shift;x<maxX;x+=stepX,col++){
+   const clipped=angle?clipRotatedTile(state.points,x,y,tw,th,angle):clipPolygonToTile(state.points,x,y,x+tw,y+th);if(clipped.area<1)continue;
+   const area=clipped.area,w=clipped.bounds.w,h=clipped.bounds.h,full=Math.abs(area-tw*th)<1;
+   state.cuts.push({zone:'Пол',row:row+1,col:col+1,w:Math.round(w),h:Math.round(h),area:Math.round(area),type:full?'Целая':'Подрезка',fragments:clipped.fragments,pattern});
+   if(full)whole++;else cut++;
+  }}
+ }
+ state.points.forEach((p,i)=>{
+  if($('wallTile').value!=='yes')return;
+  const L=wallLen(i),nY=Math.ceil(state.height/stepY),opens=state.openings.filter(o=>o.wall===i),bond=$('pattern').value;
+  for(let r=0;r<nY;r++){
+   const shift=bond==='brick'?(r%2)*stepX/2:bond==='third'?(r%3)*stepX/3:0;
+   const start=-shift,cols=Math.ceil((L+shift)/stepX);
+   for(let c=0;c<cols;c++){
+    const x=start+c*stepX,y=r*stepY,w=Math.max(0,Math.min(tw,L-x)),h=Math.max(0,Math.min(th,state.height-y));if(!w||!h)continue;
+    const bx=[x,x+w,...opens.flatMap(o=>[Math.max(x,o.offset),Math.min(x+w,o.offset+o.w)])].filter(v=>v>=x&&v<=x+w).sort((a,b)=>a-b);
+    const by=[y,y+h,...opens.flatMap(o=>[Math.max(y,o.sill),Math.min(y+h,o.sill+o.h)])].filter(v=>v>=y&&v<=y+h).sort((a,b)=>a-b);
+    const ux=[...new Set(bx)],uy=[...new Set(by)],pieces=[];
+    for(let xi=0;xi<ux.length-1;xi++)for(let yi=0;yi<uy.length-1;yi++){
+     const x1=ux[xi],x2=ux[xi+1],y1=uy[yi],y2=uy[yi+1],cx=(x1+x2)/2,cy=(y1+y2)/2;
+     if(opens.some(o=>cx>o.offset&&cx<o.offset+o.w&&cy>o.sill&&cy<o.sill+o.h))continue;
+     const fw=x2-x1,fh=y2-y1;if(fw<1||fh<1)continue;
+     pieces.push({x:Math.round(x1),y:Math.round(y1),w:Math.round(fw),h:Math.round(fh),area:Math.round(fw*fh)});
+    }
+    if(!pieces.length)continue;
+    const area=pieces.reduce((sum,p)=>sum+p.area,0),full=Math.abs(area-tw*th)<1;
+    state.cuts.push({zone:'Стена '+(i+1),row:r+1,col:c+1,w:Math.round(Math.max(...pieces.map(p=>p.x+p.w))-Math.min(...pieces.map(p=>p.x))),h:Math.round(Math.max(...pieces.map(p=>p.y+p.h))-Math.min(...pieces.map(p=>p.y))),area,type:full?'Целая':'Подрезка',pieces});
+    if(full)whole++;else cut++;
+   }
+  }
+ });
+ state.whole=whole;state.cut=cut;state.total=whole+cut;state.purchase=Math.ceil(state.total*(1+waste));
+}
+function pointInPoly(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
+function clippedGridSegments(axis,value,min,max,poly){
+ const hits=[];
+ for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],av=a[axis],bv=b[axis],other=1-axis;
+  if((av<=value&&bv>value)||(bv<=value&&av>value)){const t=(value-av)/(bv-av),q=a[other]+t*(b[other]-a[other]);if(q>=min-1e-7&&q<=max+1e-7)hits.push(q)}
+ }
+ hits.sort((a,b)=>a-b);const unique=hits.filter((v,i)=>i===0||Math.abs(v-hits[i-1])>1e-7),out=[];
+ for(let i=0;i<unique.length-1;i++){const a=unique[i],b=unique[i+1];if(b-a<1e-7)continue;const mid=(a+b)/2,p=axis===0?[value,mid]:[mid,value];if(pointInPoly(p,poly))out.push([a,b])}
+ return out;
+}
+function renderStats(){const m=[['Площадь пола',state.floorArea/1e6,'м²'],['Площадь стен',state.wallArea/1e6,'м²'],['Целых плиток',state.whole,'шт.'],['Подрезок',state.cut,'шт.'],['Всего по раскладке',state.total,'шт.'],['К закупке с запасом',state.purchase,'шт.'],['Проёмов',state.openings.length,'шт.'],['Предметов',state.fixtures.length,'шт.']];$('stats').innerHTML=m.map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+Number(x[1]).toFixed(x[2]==='м²'?2:0)+' '+x[2]+'</strong></div>').join('')}
+function renderTables(){const rows=state.points.map((p,i)=>{const tiles=state.cuts.filter(x=>x.zone==='Стена '+(i+1));return '<tr><td>Стена '+(i+1)+'</td><td>'+tiles.filter(x=>x.type==='Целая').length+'</td><td>'+tiles.filter(x=>x.type==='Подрезка').length+'</td><td>'+state.openings.filter(x=>x.wall===i).length+'</td><td>'+((wallLen(i)*state.height-wallOpenArea(i))/1e6).toFixed(2)+'</td></tr>'}).join('');$('tileTable').querySelector('tbody').innerHTML='<tr><td>Пол</td><td>'+state.cuts.filter(x=>x.zone==='Пол'&&x.type==='Целая').length+'</td><td>—</td><td>—</td><td>'+(state.floorArea/1e6).toFixed(2)+'</td></tr>'+rows;$('cutTable').querySelector('tbody').innerHTML=state.cuts.map(x=>'<tr><td>'+x.zone+'</td><td>'+x.row+'</td><td>'+x.col+'</td><td>'+x.w+'</td><td>'+x.h+'</td><td>'+x.type+'</td></tr>').join('')}
+const electricalNames={socket:'Розетка',switch:'Выключатель',light:'Светильник',junction:'Коробка',panel:'Щит',data:'Слаботочка'};
+function setElectricalWalls(){const opts=state.points.map((_,i)=>'<option value="'+i+'">Стена '+(i+1)+' · '+fmt(wallLen(i))+' мм</option>').join('');$('epWall').innerHTML=opts}
+function renderElectricalLists(){
+ $('epList').innerHTML=state.electricalPoints.map((p,i)=>'<div class="notice">'+(i+1)+'. '+electricalNames[p.type]+' · стена '+(p.wall+1)+' · '+fmt(p.offset)+' мм от угла · высота '+fmt(p.height)+' мм <button data-ep-remove="'+p.id+'" style="float:right">Удалить</button></div>').join('')||'<span class="muted">Точек пока нет.</span>';
+ $('ecList').innerHTML=state.electricalCircuits.map((x,i)=>'<div class="notice">'+(i+1)+'. '+x.name+' · '+x.type+' · '+x.section+' мм² · '+x.meters.toFixed(1)+' м · '+Math.round(x.total).toLocaleString('ru-RU')+' ₽ <button data-ec-remove="'+x.id+'" style="float:right">Удалить</button></div>').join('')||'<span class="muted">Линий пока нет.</span>';
+ const meters=state.electricalCircuits.reduce((s,x)=>s+x.meters,0),points=state.electricalPoints.length,total=state.electricalCircuits.reduce((s,x)=>s+x.total,0);
+ $('ecCount').textContent=state.electricalCircuits.length;$('ecMeters').textContent=meters.toFixed(1)+' м';$('ecPoints').textContent=points;$('ecTotal').textContent=Math.round(total).toLocaleString('ru-RU')+' ₽';
+}
+function addElectricalPoint(){
+ const wall=Number($('epWall').value),offset=Number($('epOffset').value),height=Number($('epHeight').value),type=$('epType').value;
+ if(!Number.isInteger(wall)||wall<0||wall>=state.points.length||!Number.isFinite(offset)||!Number.isFinite(height)||offset<0||offset>wallLen(wall)||height<0||height>state.height){alert('Проверьте стену, отступ и высоту точки.');return}
+ state.electricalPoints.push({id:'ep-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),wall,offset,height,type});renderElectricalLists();renderPlan()
+}
+function addElectricalCircuit(){
+ const name=$('ecName').value.trim()||'Электролиния',type=$('ecType').value,power=Number($('ecPower').value),length=Number($('ecLength').value),section=Number($('ecSection').value),price=Number($('ecPrice').value),labor=Number($('ecLabor').value),reserve=Number($('ecReserve').value);
+ if(![power,length,section,price,labor,reserve].every(Number.isFinite)||power<=0||length<0||price<0||labor<0||reserve<0||reserve>100){alert('Проверьте параметры электрической линии.');return}
+ const meters=length*(1+reserve/100),total=meters*price+length*labor;
+ state.electricalCircuits.push({id:'ec-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,type,power,length,section,price,labor,reserve,meters,total});
+ renderElectricalLists()
+}
+$('epAdd').onclick=addElectricalPoint;$('ecAdd').onclick=addElectricalCircuit;
+$('epList').addEventListener('click',e=>{const b=e.target.closest('[data-ep-remove]');if(!b)return;state.electricalPoints=state.electricalPoints.filter(x=>x.id!==b.dataset.epRemove);renderElectricalLists();renderPlan()});
+$('ecList').addEventListener('click',e=>{const b=e.target.closest('[data-ec-remove]');if(!b)return;state.electricalCircuits=state.electricalCircuits.filter(x=>x.id!==b.dataset.ecRemove);renderElectricalLists()});
+function renderPlan(){const c=$('plan'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.fillStyle='#151613';ctx.fillRect(0,0,w,h);const xs=state.points.map(p=>p[0]),ys=state.points.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min((w-80)/(maxX-minX),(h-80)/(maxY-minY)),ox=(w-(maxX-minX)*scale)/2-minX*scale,oy=(h-(maxY-minY)*scale)/2-minY*scale;const xy=p=>[ox+p[0]*scale,oy+p[1]*scale];ctx.strokeStyle='#d8b66b';ctx.lineWidth=4;ctx.beginPath();state.points.forEach((p,i)=>{const q=xy(p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.stroke();ctx.fillStyle='#29271f';ctx.fill();state.points.forEach((p,i)=>{const q=xy(p),r=state.points[(i+1)%state.points.length],m=xy([(p[0]+r[0])/2,(p[1]+r[1])/2]);ctx.fillStyle='#f4f0e7';ctx.font='12px sans-serif';ctx.fillText('Стена '+(i+1)+' · '+fmt(wallLen(i))+' мм',m[0]+5,m[1]-6);ctx.fillStyle='#d8b66b';ctx.beginPath();ctx.arc(q[0],q[1],5,0,Math.PI*2);ctx.fill()});state.openings.forEach(o=>{const a=state.points[o.wall],b=state.points[(o.wall+1)%state.points.length],L=wallLen(o.wall),t1=o.offset/L,t2=(o.offset+o.w)/L,p1=xy([a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1]),p2=xy([a[0]+(b[0]-a[0])*t2,a[1]+(b[1]-a[1])*t2]);ctx.strokeStyle='#75b7cb';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(...p1);ctx.lineTo(...p2);ctx.stroke()});state.electricalPoints.forEach(p=>{const a=state.points[p.wall],b=state.points[(p.wall+1)%state.points.length],L=wallLen(p.wall),t=p.offset/L,q=xy([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);ctx.fillStyle=p.type==='socket'?'#48c7a2':p.type==='switch'?'#f0c45b':p.type==='light'?'#f3e6a0':p.type==='panel'?'#d77be8':p.type==='junction'?'#7eb9f5':'#a6a6a6';ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(q[0],q[1],7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='10px sans-serif';ctx.fillText(({socket:'Р',switch:'В',light:'С',junction:'К',panel:'Щ',data:'Д'})[p.type],q[0]+9,q[1]-8)});state.fixtures.forEach(o=>{const q=xy([o.x,o.y]);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate((o.rot||0)*Math.PI/180);ctx.fillStyle='#8b7b5b';ctx.fillRect(-o.w*scale/2,-o.d*scale/2,o.w*scale,o.d*scale);ctx.strokeStyle='#d8b66b';ctx.lineWidth=1;ctx.strokeRect(-o.w*scale/2,-o.d*scale/2,o.w*scale,o.d*scale);ctx.fillStyle='#fff';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(names[o.type],0,3);ctx.restore()})}
+let scene,camera,renderer,controls,roomGroup,objectGroup;
+function init3D(){const host=$('stage');scene=new THREE.Scene();scene.background=new THREE.Color('#191916');camera=new THREE.PerspectiveCamera(45,1,.1,300);camera.position.set(5,5,7);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xffffff,0x53483a,2));const light=new THREE.DirectionalLight(0xffe4b4,2.5);light.position.set(-5,9,7);scene.add(light);roomGroup=new THREE.Group();objectGroup=new THREE.Group();scene.add(roomGroup,objectGroup);new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(host);function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)}loop()}
+function makeMat(color,roughness=.55,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+function addBox(parent,w,h,d,mat,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
+function addCylinder(parent,rTop,rBottom,h,mat,x=0,y=0,z=0,segments=32){const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,h,segments),mat);m.position.set(x,y,z);parent.add(m);return m}
+function addFixtureModel(o){
+ const group=new THREE.Group(),w=o.w/1000,d=o.d/1000,h=o.h/1000,ceramic=makeMat('#eeeae0',.24),body=makeMat('#c9c3b7',.48),dark=makeMat('#454744',.28),metal=makeMat('#aeb6b5',.2,.8),glass=new THREE.MeshStandardMaterial({color:'#91b8c3',roughness:.12,metalness:.15,transparent:true,opacity:.28});
+ const safe=(v,min=.035)=>Math.max(min,v);
+ switch(o.type){
+ case 'toilet':{
+  addBox(group,w*.78,h*.52,d*.72,body,0,h*.26,-d*.03);
+  const bowl=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),ceramic);bowl.scale.set(w*.47,h*.19,d*.48);bowl.position.set(0,h*.28,d*.18);group.add(bowl);
+  const seat=new THREE.Mesh(new THREE.TorusGeometry(Math.min(w,d)*.31,Math.max(.009,Math.min(w,d)*.035),10,36),dark);seat.rotation.x=Math.PI/2;seat.scale.set(1,Math.max(.7,d/Math.max(w,.001)),1);seat.position.set(0,h*.40,d*.18);group.add(seat);
+  addBox(group,w*.76,h*.43,d*.22,ceramic,0,h*.70,-d*.34);addBox(group,w*.48,h*.08,d*.03,metal,0,h*.93,-d*.34);break}
+ case 'bath':{
+  addBox(group,w,h*.52,d,body,0,h*.26,0);addBox(group,w*.91,h*.07,d*.91,ceramic,0,h*.52,0);
+  const basin=new THREE.Mesh(new THREE.BoxGeometry(w*.82,h*.015,d*.80),makeMat('#d6e0df',.2));basin.position.set(0,h*.50,0);group.add(basin);
+  addBox(group,w*.86,h*.06,d*.84,dark,0,h*.08,0);break}
+ case 'shower':{
+  addBox(group,w,.045,d,body,0,.025,0);addBox(group,w*.94,.018,d*.94,ceramic,0,.052,0);
+  const postMat=metal;for(const x of [-w*.46,w*.46])for(const z of [-d*.46,d*.46])addBox(group,.018,h*.94,.018,postMat,x,h*.52,z);
+  addBox(group,w*.92,.012,.018,metal,0,h*.98,-d*.46);addBox(group,.92*w,h*.92,.008,glass,0,h*.51,-d*.46);break}
+ case 'sink':{
+  addBox(group,w*.92,h*.72,d*.82,body,0,h*.36,0);addBox(group,w*.96,.035,d*.88,ceramic,0,h*.74,0);
+  const basin=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),makeMat('#e4e6df',.2));basin.scale.set(w*.36,.09,d*.29);basin.position.set(0,h*.77,0);group.add(basin);
+  addCylinder(group,.009,.009,h*.17,metal,0,h*.88,-d*.28);addCylinder(group,.045,.045,.012,metal,0,h*.97,-d*.28);break}
+ case 'washer':{
+  addBox(group,w,h,d,body,0,h/2,0);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(Math.min(w,d)*.29,.025,12,40),metal);ring.position.set(0,h*.43,d/2+.003);group.add(ring);
+  const door=new THREE.Mesh(new THREE.CircleGeometry(Math.min(w,d)*.255,40),makeMat('#27343a',.18,.25));door.position.set(0,h*.43,d/2+.002);group.add(door);
+  addBox(group,w*.72,.018,.012,dark,0,h*.89,d/2+.008);break}
+ case 'pipe':{
+  addCylinder(group,safe(w/2),safe(w/2),h,metal,0,h/2,0);break}
+ case 'column':case 'plinth':{
+  addBox(group,w,h,d,body,0,h/2,0);break}
+ case 'box':case 'cabinet':{
+  addBox(group,w,h,d,body,0,h/2,0);addBox(group,w*.92,h*.94,.012,ceramic,0,h/2,d/2+.007);
+  addBox(group,.012,h*.72,.018,metal,w*.32,h*.52,d/2+.02);break}
+ default:addBox(group,w,h,d,body,0,h/2,0)
+ }
+ group.position.set(o.x/1000,0,o.y/1000);group.rotation.y=(o.rot||0)*Math.PI/180;objectGroup.add(group);
+}
+function rebuild3D(){if(!roomGroup)return;roomGroup.clear();objectGroup.clear();const pts=state.points.map(p=>[p[0]/1000,p[1]/1000]),H=state.height/1000,minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0])),minZ=Math.min(...pts.map(p=>p[1])),maxZ=Math.max(...pts.map(p=>p[1]));const shape=new THREE.Shape();pts.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();const floorMat=makeMat('#77756d',.85);if(state.textureDataURL){const tex=new THREE.TextureLoader().load(state.textureDataURL);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(Math.max(1,(maxX-minX)/(num('tileW')/1000)),Math.max(1,(maxZ-minZ)/(num('tileH')/1000)));floorMat.map=tex}floorMat.side=THREE.DoubleSide;const floor=new THREE.Mesh(new THREE.ShapeGeometry(shape),floorMat);floor.rotation.x=-Math.PI/2;roomGroup.add(floor);const tileStep=(num('tileW')+num('grout'))/1000;const anchor=$('anchor').value,pattern=$('pattern').value,originX=anchor==='center'?minX-((maxX-minX)%tileStep)/2:minX,originZ=anchor==='center'?minZ-((maxZ-minZ)%tileStep)/2:minZ;const floorLines=[];if(pattern==='diagonal'){const angle=Math.PI/4,rpts=pts.map(p=>rotatePoint(p,angle)),rx=rpts.map(p=>p[0]),rz=rpts.map(p=>p[1]),rminX=Math.min(...rx),rmaxX=Math.max(...rx),rminZ=Math.min(...rz),rmaxZ=Math.max(...rz),rOriginX=anchor==='center'?rminX-((rmaxX-rminX)%tileStep)/2:rminX,rOriginZ=anchor==='center'?rminZ-((rmaxZ-rminZ)%tileStep)/2:rminZ;for(let x=rOriginX+Math.floor((rminX-rOriginX)/tileStep)*tileStep-tileStep;x<=rmaxX;x+=tileStep)for(const seg of clippedRotatedGridSegments(0,x,rminZ,rmaxZ,pts,angle))floorLines.push(new THREE.Vector3(seg[0][0],.006,seg[0][1]),new THREE.Vector3(seg[1][0],.006,seg[1][1]));for(let z=rOriginZ+Math.floor((rminZ-rOriginZ)/tileStep)*tileStep-tileStep;z<=rmaxZ;z+=tileStep)for(const seg of clippedRotatedGridSegments(1,z,rminX,rmaxX,pts,angle))floorLines.push(new THREE.Vector3(seg[0][0],.006,seg[0][1]),new THREE.Vector3(seg[1][0],.006,seg[1][1]));}else{for(let row=0,z=originZ+Math.floor((minZ-originZ)/tileStep)*tileStep-tileStep;z<=maxZ;row++,z+=tileStep){const shift=pattern==='brick'?(row%2)*tileStep/2:pattern==='third'?(row%3)*tileStep/3:0;for(let x=originX+Math.floor((minX-originX)/tileStep)*tileStep-tileStep+shift;x<=maxX;x+=tileStep)for(const seg of clippedGridSegments(0,x,minZ,maxZ,pts))floorLines.push(new THREE.Vector3(x,.006,seg[0]),new THREE.Vector3(x,.006,seg[1]));}for(let z=originZ+Math.floor((minZ-originZ)/tileStep)*tileStep;z<=maxZ;z+=tileStep)for(const seg of clippedGridSegments(1,z,minX,maxX,pts))floorLines.push(new THREE.Vector3(seg[0],.006,z),new THREE.Vector3(seg[1],.006,z));}}const floorGrid=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(floorLines),new THREE.LineBasicMaterial({color:0x4b4942}));roomGroup.add(floorGrid);pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),angle=Math.atan2(-dz,dx),open=state.openings.filter(o=>o.wall===i).map(o=>({x1:o.offset/1000,x2:(o.offset+o.w)/1000,y1:o.sill/1000,y2:(o.sill+o.h)/1000}));const xs=[0,L,...open.flatMap(o=>[o.x1,o.x2])].filter(x=>x>=0&&x<=L).sort((x,y)=>x-y),ys=[0,H,...open.flatMap(o=>[o.y1,o.y2])].filter(y=>y>=0&&y<=H).sort((x,y)=>x-y);for(let xi=0;xi<xs.length-1;xi++)for(let yi=0;yi<ys.length-1;yi++){const x1=xs[xi],x2=xs[xi+1],y1=ys[yi],y2=ys[yi+1],cx=(x1+x2)/2,cy=(y1+y2)/2;if(open.some(o=>cx>o.x1&&cx<o.x2&&cy>o.y1&&cy<o.y2))continue;const w=x2-x1,h=y2-y1;if(w<.001||h<.001)continue;const wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,Math.max(.01,state.thickness/1000)),(()=>{const m=makeMat('#c9c0ad',.8);if(state.textureDataURL){const t=new THREE.TextureLoader().load(state.textureDataURL);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,w/(num('tileW')/1000)),Math.max(1,h/(num('tileH')/1000)));m.map=t}return m})());const along=(x1+x2)/2;wall.position.set(a[0]+Math.cos(angle)*along,(y1+y2)/2,a[1]-Math.sin(angle)*along);wall.rotation.y=angle;roomGroup.add(wall)}});state.fixtures.forEach(addFixtureModel);const max=Math.max(...pts.flat().map(Math.abs),H,2);camera.position.set(max*1.8,max*1.5,max*2);controls.target.set((minX+maxX)/2,H/2,(minZ+maxZ)/2);controls.update()}
+function renderElevation(){
+ const c=$('elevation'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;
+ c.width=w*d;c.height=h*d;ctx.scale(d,d);ctx.fillStyle='#151613';ctx.fillRect(0,0,w,h);
+ const i=num('elevationWall'),L=wallLen(i),s=Math.min((w-60)/L,(h-60)/state.height),ox=(w-L*s)/2,oy=(h-state.height*s)/2,W=L*s,H=state.height*s;
+ ctx.strokeStyle='#d8b66b';ctx.lineWidth=2;ctx.strokeRect(ox,oy,W,H);
+ ctx.save();ctx.beginPath();ctx.rect(ox,oy,W,H);ctx.clip();
+ ctx.fillStyle='#8babb8';state.openings.filter(o=>o.wall===i).forEach(o=>{ctx.fillRect(ox+o.offset*s,oy+(state.height-o.sill-o.h)*s,o.w*s,o.h*s)});
+ const tw=num('tileW')+num('grout'),th=num('tileH')+num('grout'),pattern=$('pattern').value,anchor=$('anchor').value;
+ ctx.strokeStyle='#77766e';ctx.lineWidth=.7;
+ if(pattern==='diagonal'){
+  const stepX=tw*s,stepY=th*s,cx=ox+W/2,cy=oy+H/2,span=Math.hypot(W,H)+Math.max(stepX,stepY)*3;
+  const baseX=anchor==='center'?0:-W/2,baseY=anchor==='center'?0:-H/2;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);
+  for(let x=baseX-span;x<=baseX+span;x+=stepX){ctx.beginPath();ctx.moveTo(x,-span);ctx.lineTo(x,span);ctx.stroke()}
+  for(let y=baseY-span;y<=baseY+span;y+=stepY){ctx.beginPath();ctx.moveTo(-span,y);ctx.lineTo(span,y);ctx.stroke()}
+  ctx.restore();
+ }else{
+  const baseX=anchor==='center'?-(L%tw)/2:0;
+  for(let row=0,y=0;y<state.height;y+=th,row++){
+   const shift=pattern==='brick'?(row%2)*tw/2:pattern==='third'?(row%3)*tw/3:0;
+   for(let x=baseX+shift;x<L;x+=tw){if(x>0&&x<L){ctx.beginPath();ctx.moveTo(ox+x*s,oy+(state.height-Math.min(state.height,y+th))*s);ctx.lineTo(ox+x*s,oy+(state.height-y)*s);ctx.stroke()}}
+  }
+  for(let y=th;y<state.height;y+=th){ctx.beginPath();ctx.moveTo(ox,oy+(state.height-y)*s);ctx.lineTo(ox+W,oy+(state.height-y)*s);ctx.stroke()}
+ }
+ ctx.restore();ctx.fillStyle='#eee';ctx.font='12px sans-serif';ctx.fillText('Стена '+(i+1)+' · '+fmt(L)+' × '+fmt(state.height)+' мм',ox,oy-10);
+}
+function rebuild(){calc();renderStats();renderTables();renderPlan();if(scene)rebuild3D();if($('view-walls').classList.contains('active'))renderElevation();$('geomStatus').textContent='Контур корректен · '+state.points.length+' стен · периметр '+fmt(state.points.reduce((s,p,i)=>s+wallLen(i),0))+' мм';}
+function applyRoom(){
+ const p=parsePoints(),err=validate(p),nextHeight=num('roomH');
+ if(nextHeight<100){$('geomStatus').innerHTML='<span class="danger">Высота стен должна быть не менее 100 мм.</span>';return}
+ if(err){$('geomStatus').innerHTML='<span class="danger">'+err+'</span>';return}
+ const invalid=state.openings.filter(o=>!p[o.wall]||!p[(o.wall+1)%p.length]||o.offset+o.w>dist(p[o.wall],p[(o.wall+1)%p.length])+0.01||o.sill+o.h>nextHeight);
+ const oldEdges=state.points.map((a,i)=>[a,state.points[(i+1)%state.points.length]]);
+ const movedOpeningWall=state.openings.some(o=>{const a=p[o.wall],b=p[(o.wall+1)%p.length],old=oldEdges[o.wall];return !a||!b||!old||dist(a,old[0])>.01||dist(b,old[1])>.01});
+ if(movedOpeningWall){$('geomStatus').innerHTML='<span class="danger">Изменение не применено: геометрия стены с проёмом изменилась. Сначала удалите или перенесите проёмы.</span>';return}
+ const outsideFixtures=state.fixtures.filter(o=>!fixtureInside(o,p));if(fixturesOverlapAny(state.fixtures)){ $('geomStatus').innerHTML='<span class="danger">Изменение не применено: предметы пересекаются. Исправьте размещение.</span>';return}if(outsideFixtures.length){$('geomStatus').innerHTML='<span class="danger">Изменение не применено: '+outsideFixtures.length+' предмет(а/ов) окажутся за пределами помещения.</span>';return}
+ if(invalid.length){$('geomStatus').innerHTML='<span class="danger">Изменение не применено: '+invalid.length+' проём(а/ов) не помещаются на новых стенах или по высоте. Удалите или исправьте их.</span>';return}
+ state.points=p;state.height=nextHeight;setWallOptions();setElectricalWalls();rebuild()
+}
+function switchTab(tab){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));const titles={room:'Параметры помещения',plan:'План помещения · 2D',scene:'Объёмная модель · 3D',walls:'Развёртка стены',tiles:'Раскладка плитки',report:'Расчёт и ведомость раскроя',electric:'Расчёт электрики · материалы и работа'};$('viewTitle').textContent=titles[tab];if(tab==='plan')renderPlan();if(tab==='scene'){if(!scene)init3D();rebuild3D()}if(tab==='walls')renderElevation();if(tab==='tiles'||tab==='report')rebuild()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('rect').onclick=()=>{$('points').value='0,0\n3200,0\n3200,2400\n0,2400'};$('lshape').onclick=()=>{$('points').value='0,0\n3600,0\n3600,1600\n2200,1600\n2200,2800\n0,2800'};$('applyRoom').onclick=applyRoom;$('addOpening').onclick=addOpening;$('addFixture').onclick=addFixture;let draggingFixture=null,dragPlanMap=null;
+function getPlanMap(){const c=$('plan'),w=c.clientWidth,h=c.clientHeight,xs=state.points.map(p=>p[0]),ys=state.points.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min((w-80)/(maxX-minX),(h-80)/(maxY-minY)),ox=(w-(maxX-minX)*scale)/2-minX*scale,oy=(h-(maxY-minY)*scale)/2-minY*scale;return {scale,ox,oy}}
+function planPoint(e){const r=$('plan').getBoundingClientRect(),m=getPlanMap();return [(e.clientX-r.left-m.ox)/m.scale,(e.clientY-r.top-m.oy)/m.scale]}
+$('plan').addEventListener('pointerdown',e=>{const p=planPoint(e);for(let i=state.fixtures.length-1;i>=0;i--){const o=state.fixtures[i],a=(o.rot||0)*Math.PI/180,dx=p[0]-o.x,dy=p[1]-o.y,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(lx)<=o.w/2&&Math.abs(ly)<=o.d/2){draggingFixture=o.id;$('plan').setPointerCapture(e.pointerId);$('geomStatus').textContent='Перемещение: '+names[o.type]+' · отпустите для фиксации';e.preventDefault();break}}});
+$('plan').addEventListener('pointermove',e=>{if(!draggingFixture)return;const o=state.fixtures.find(x=>x.id===draggingFixture);if(!o)return;const p=planPoint(e),candidate={...o,x:Math.round(p[0]),y:Math.round(p[1])},others=state.fixtures.filter(x=>x.id!==o.id);if(fixtureInside(candidate)&&!others.some(x=>fixtureOverlap(candidate,x))){o.x=candidate.x;o.y=candidate.y;renderPlan()}});
+function finishPlanDrag(){if(!draggingFixture)return;draggingFixture=null;renderLists();rebuild()}
+$('plan').addEventListener('pointerup',finishPlanDrag);$('plan').addEventListener('pointercancel',finishPlanDrag);
+
+function calculateElectrical(){
+ const val=id=>Number($(id).value),power=val('elPower'),voltage=val('elVoltage'),length=val('elLength'),reserve=val('elReserve'),points=val('elPoints');
+ const invalid=[power,voltage,length,reserve,points].some(x=>!Number.isFinite(x))||power<=0||length<0||reserve<0||reserve>100||points<0||!Number.isInteger(points);
+ if(invalid){$('elBreakdown').textContent='Проверьте мощность, длину, запас и количество точек.';return}
+ const current=power*1000/(voltage===400?Math.sqrt(3)*voltage:voltage);
+ const material=$('elMetal').value,base=material==='cu'?[1.5,2.5,4,6,10,16]:[2.5,4,6,10,16,25];
+ const limits=voltage===400?[10,16,25,32,40,63]:[10,16,25,32,40,63];
+ const idx=limits.findIndex(a=>current<=a);
+ const section=idx<0?null:base[idx],cableLength=length*(1+reserve/100);
+ const cable=val('elCablePrice')*cableLength,route=val('elWorkMeter')*length,pointCost=val('elWorkPoint')*points,panel=val('elPanelWork'),other=val('elOther');
+ const total=cable+route+pointCost+panel+other;
+ const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+ $('elCurrent').textContent=current.toFixed(1)+' А';
+ $('elSection').textContent=section?section+' мм²':'Нужен отдельный расчёт';
+ $('elCableLength').textContent=cableLength.toFixed(1)+' м';
+ $('elTotal').textContent=rub(total);
+ $('elBreakdown').innerHTML='<b>Предварительная ведомость:</b><br>Кабель ('+cableLength.toFixed(1)+' м): '+rub(cable)+'<br>Прокладка ('+length+' м): '+rub(route)+'<br>Монтаж точек ('+points+'): '+rub(pointCost)+'<br>Подключение щита: '+rub(panel)+'<br>Прочие материалы: '+rub(other)+'<br><b>Итого ориентировочно: '+rub(total)+'</b><br><br>Линия: '+$('elName').value+' · '+$('elUse').selectedOptions[0].text+' · '+$('elRoute').value+' · '+$('elCores').value+' жил(ы).';
+ if(!section)$('elBreakdown').innerHTML+='<br><span class="danger">Ток выше упрощённого диапазона калькулятора — требуется отдельный инженерный расчёт.</span>';
+ $('elBreakdown').innerHTML+='<br><span class="muted">Сечение — только грубый ориентир по току. Не рассчитаны допустимый ток по способу прокладки, падение напряжения, ток КЗ, петля фаза-ноль, защита, группировка кабелей и температурные поправки. Не использовать как монтажное решение.</span>';
+}
+$('elCalc').onclick=calculateElectrical;
+$('elReset').onclick=()=>{[['elName','Розеточная группа'],['elUse','socket'],['elPower','3.5'],['elVoltage','230'],['elLength','20'],['elReserve','10'],['elPoints','6'],['elMetal','cu'],['elRoute','В штробе / трубе'],['elCores','3'],['elCablePrice','120'],['elWorkMeter','180'],['elWorkPoint','700'],['elPanelWork','2500'],['elOther','1000']].forEach(([id,v])=>$(id).value=v);calculateElectrical()};
+['elPower','elVoltage','elLength','elReserve','elPoints','elMetal','elCablePrice','elWorkMeter','elWorkPoint','elPanelWork','elOther','elUse','elRoute','elCores','elName'].forEach(id=>$(id).addEventListener('change',calculateElectrical));
+$('recalc').onclick=rebuild;$('elevationWall').onchange=renderElevation;
+['roomH','wallT','tileW','tileH','grout','waste','pattern','anchor','floorTile','wallTile'].forEach(id=>$(id).addEventListener('change',()=>{state.height=num('roomH');state.thickness=num('wallT');if(state.height<100||state.thickness<50){$('geomStatus').textContent='Высота должна быть не менее 100 мм, толщина стены — не менее 50 мм.';return}rebuild()}));
+function projectData(){return {...state,electricalPoints:state.electricalPoints,electricalCircuits:state.electricalCircuits,settings:{height:num('roomH'),thickness:num('wallT'),tileW:num('tileW'),tileH:num('tileH'),grout:num('grout'),waste:num('waste'),pattern:$('pattern').value,anchor:$('anchor').value,floorTile:$('floorTile').value,wallTile:$('wallTile').value,textureDataURL:state.textureDataURL}}}
+function restoreProject(d){
+ if(!d||!Array.isArray(d.points))throw Error('Некорректный проект: нет контура помещения');
+ const err=validate(d.points);if(err)throw Error(err);
+ const height=Number(d.height),thickness=Number(d.thickness);
+ if(!Number.isFinite(height)||height<100||height>10000||!Number.isFinite(thickness)||thickness<50||thickness>1000)throw Error('Некорректная высота или толщина стен');
+ const openings=Array.isArray(d.openings)?d.openings:[],fixtures=Array.isArray(d.fixtures)?d.fixtures:[];
+ const electricalPoints=Array.isArray(d.electricalPoints)?d.electricalPoints:[],electricalCircuits=Array.isArray(d.electricalCircuits)?d.electricalCircuits:[];
+ if(electricalPoints.length>1000||electricalCircuits.length>500)throw Error('Слишком много электрических элементов');
+ const cleanElectricalPoints=electricalPoints.map((p,i)=>{const x={id:String(p.id||('ep-'+i)),wall:Number(p.wall),offset:Number(p.offset),height:Number(p.height),type:String(p.type)};if(!Number.isInteger(x.wall)||x.wall<0||x.wall>=d.points.length||!['socket','switch','light','junction','panel','data'].includes(x.type)||![x.offset,x.height].every(Number.isFinite)||x.offset<0||x.offset>dist(d.points[x.wall],d.points[(x.wall+1)%d.points.length])||x.height<0||x.height>height)throw Error('Некорректная электроточка №'+(i+1));return x});
+ const cleanElectricalCircuits=electricalCircuits.map((p,i)=>{const x={id:String(p.id||('ec-'+i)),name:String(p.name||'Линия'),type:String(p.type||'Другая'),power:Number(p.power),length:Number(p.length),section:Number(p.section),price:Number(p.price),labor:Number(p.labor),reserve:Number(p.reserve),meters:Number(p.meters),total:Number(p.total)};if(![x.power,x.length,x.section,x.price,x.labor,x.reserve,x.meters,x.total].every(Number.isFinite)||x.power<=0||x.length<0||![1.5,2.5,4,6,10,16].includes(x.section)||x.price<0||x.labor<0||x.reserve<0||x.reserve>100||x.meters<0||x.total<0)throw Error('Некорректная электрическая линия №'+(i+1));return x});
+
+ if(openings.length>500||fixtures.length>500)throw Error('Слишком много объектов в проекте');
+ const cleanOpenings=openings.map((o,i)=>{const x={id:String(o.id||('opening-'+i)),wall:Number(o.wall),type:String(o.type),offset:Number(o.offset),w:Number(o.w),h:Number(o.h),sill:Number(o.sill)};if(!Number.isInteger(x.wall)||x.wall<0||x.wall>=d.points.length||!['door','window','hatch','pipe','socket','custom'].includes(x.type)||![x.offset,x.w,x.h,x.sill].every(Number.isFinite)||x.offset<0||x.w<=0||x.h<=0||x.sill<0||x.offset+x.w>dist(d.points[x.wall],d.points[(x.wall+1)%d.points.length])+.01||x.sill+x.h>height)throw Error('Некорректный проём №'+(i+1));return x});
+ for(let i=0;i<cleanOpenings.length;i++)for(let j=i+1;j<cleanOpenings.length;j++){const a=cleanOpenings[i],b=cleanOpenings[j];if(a.wall===b.wall&&a.offset<b.offset+b.w&&a.offset+a.w>b.offset&&a.sill<b.sill+b.h&&a.sill+a.h>b.sill)throw Error('Проёмы пересекаются');}
+ const cleanFixtures=fixtures.map((o,i)=>{const x={id:String(o.id||('fixture-'+i)),type:String(o.type),w:Number(o.w),d:Number(o.d),h:Number(o.h),x:Number(o.x),y:Number(o.y),rot:Number(o.rot||0)};if(!['toilet','bath','shower','sink','washer','cabinet','pipe','box','column','plinth'].includes(x.type)||![x.w,x.d,x.h,x.x,x.y,x.rot].every(Number.isFinite)||x.w<=0||x.d<=0||x.h<=0||x.h>height||x.w>20000||x.d>20000||Math.abs(x.x)>100000||Math.abs(x.y)>100000||!fixtureInside(x,d.points))throw Error('Некорректный объект №'+(i+1));return x});
+ for(let i=0;i<cleanFixtures.length;i++)for(let j=i+1;j<cleanFixtures.length;j++)if(fixtureOverlap(cleanFixtures[i],cleanFixtures[j]))throw Error('Предметы пересекаются: '+(i+1)+' и '+(j+1));
+ const s=d.settings||{},limits={tileW:[20,3000],tileH:[20,3000],grout:[0,30],waste:[0,50]},defaults={tileW:600,tileH:600,grout:2,waste:10};
+ for(const [k,r] of Object.entries(limits)){const v=Number(s[k]??defaults[k]);if(!Number.isFinite(v)||v<r[0]||v>r[1])throw Error('Некорректная настройка: '+k)}
+ const enums={pattern:['straight','brick','third','diagonal'],anchor:['center','corner'],floorTile:['yes','no'],wallTile:['yes','no']};
+ for(const [k,allowed] of Object.entries(enums))if(s[k]!==undefined&&!allowed.includes(s[k]))throw Error('Недопустимое значение настройки: '+k);
+ if(d.textureDataURL!==undefined&&d.textureDataURL!==null&&(!/^data:image\\/(png|jpeg|webp);base64,/.test(d.textureDataURL)||d.textureDataURL.length>7_000_000))throw Error('Файл текстуры имеет неподдерживаемый формат или слишком большой размер');
+ state.points=d.points.map(p=>[Number(p[0]),Number(p[1])]);state.height=height;state.thickness=thickness;state.openings=cleanOpenings;state.fixtures=cleanFixtures;state.electricalPoints=cleanElectricalPoints;state.electricalCircuits=cleanElectricalCircuits;state.textureDataURL=d.textureDataURL||null;
+ $('points').value=state.points.map(p=>p.join(',')).join('\\n');$('roomH').value=height;$('wallT').value=thickness;
+ for(const k of ['tileW','tileH','grout','waste','pattern','anchor','floorTile','wallTile'])if($(k)&&s[k]!==undefined)$(k).value=s[k];
+ setWallOptions();renderLists();setElectricalWalls();renderElectricalLists();rebuild()
+}
+$('tileTexture').onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Выберите файл изображения.');return}if(file.size>5*1024*1024){alert('Фото должно быть не больше 5 МБ.');return}const reader=new FileReader();reader.onload=()=>{state.textureDataURL=String(reader.result);$('textureStatus').textContent='Текстура загружена: '+file.name;rebuild()};reader.onerror=()=>alert('Не удалось прочитать изображение.');reader.readAsDataURL(file)};
+$('save').onclick=()=>{try{localStorage.setItem('evgeny-studio-pro',JSON.stringify(projectData()));alert('Проект сохранён на этом устройстве.')}catch(e){alert('Не удалось сохранить. Возможно, фото слишком большое: экспортируйте проект или уменьшите изображение.')}};
+$('export').onclick=()=>download('evgeny-studio-project.json',JSON.stringify(projectData(),null,2),'application/json');
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{const f=e.target.files[0];if(f)restoreProject(JSON.parse(await f.text()))}catch(err){alert('Не удалось импортировать проект: '+err.message)}finally{e.target.value=''}};
+$('print').onclick=()=>window.print();$('csv').onclick=()=>download('tile-cut-list.csv','Зона;Ряд;Колонка;Ширина мм;Высота мм;Тип\n'+state.cuts.map(x=>[x.zone,x.row,x.col,x.w,x.h,x.type].join(';')).join('\n'),'text/csv;charset=utf-8');$('jsonReport').onclick=()=>download('tile-report.json',JSON.stringify({summary:{floorArea:state.floorArea,wallArea:state.wallArea,whole:state.whole,cut:state.cut,purchase:state.purchase},cuts:state.cuts},null,2),'application/json');
+function download(name,data,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('elevationWall').addEventListener('change',renderElevation);try{const saved=localStorage.getItem('evgeny-studio-pro');if(saved)restoreProject(JSON.parse(saved));else{setWallOptions();renderLists();setElectricalWalls();renderElectricalLists();rebuild()}}catch(err){console.warn('Не удалось восстановить проект',err);setWallOptions();renderLists();setElectricalWalls();renderElectricalLists();rebuild()}
+</script></body></html>
