@@ -21,11 +21,11 @@ test('point-in-polygon includes boundary and excludes outside',()=>{
  assert.equal(pointInPolygon({x:0,y:10},rectangle),true);
  assert.equal(pointInPolygon({x:3300,y:10},rectangle),false);
 });
-test('rotated fixture footprint is checked as a polygon, not just its corners',()=>{
- const concave=[{x:0,y:0},{x:400,y:0},{x:400,y:120},{x:180,y:120},{x:180,y:400},{x:0,y:400}];
- const footprint=rectanglePolygon({x:185,y:110,width:240,depth:80,rotation:0});
- assert.equal(footprint.every(p=>pointInPolygon(p,concave)),true);
- assert.equal(polygonFitsInsideRoom(footprint,concave),false);
+test('rotated fixture footprint rejects edges crossing a concave cutout',()=>{
+ const uShape=[{x:0,y:0},{x:400,y:0},{x:400,y:400},{x:300,y:400},{x:300,y:100},{x:100,y:100},{x:100,y:400},{x:0,y:400}];
+ const footprint=rectanglePolygon({x:200,y:200,width:300,depth:60,rotation:0});
+ assert.equal(footprint.every(p=>pointInPolygon(p,uShape)),true);
+ assert.equal(polygonFitsInsideRoom(footprint,uShape),false);
 });
 test('straight tile schedule subtracts opening area exactly',()=>{
  const tile=makeTileSpec({width:100,height:100,grout:0});
