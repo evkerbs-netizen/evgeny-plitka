@@ -55,7 +55,20 @@ function addOpening(){const wall=num('openingWall'),o={id:crypto.randomUUID(),wa
 function fixtureCorners(o){const a=(o.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[-o.w/2,-o.d/2],[o.w/2,-o.d/2],[o.w/2,o.d/2],[-o.w/2,o.d/2]].map(([x,y])=>[o.x+x*c-y*s,o.y+x*s+y*c])}
 function pointOnSegment(p,a,b,eps=.01){const cross=(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]);return Math.abs(cross)<=eps&&p[0]>=Math.min(a[0],b[0])-eps&&p[0]<=Math.max(a[0],b[0])+eps&&p[1]>=Math.min(a[1],b[1])-eps&&p[1]<=Math.max(a[1],b[1])+eps}
 function pointInOrOnPoly(p,poly){return pointInPoly(p,poly)||poly.some((a,i)=>pointOnSegment(p,a,poly[(i+1)%poly.length]))}
-function fixtureInside(o,poly=state.points){const corners=fixtureCorners(o);return corners.every(p=>pointInOrOnPoly(p,poly))}
+function segmentsProperlyCross(a,b,c,d){const orient=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const x=orient(a,b,c),y=orient(a,b,d),z=orient(c,d,a),w=orient(c,d,b);return ((x>0&&y<0)||(x<0&&y>0))&&((z>0&&w<0)||(z<0&&w>0))}
+function fixtureInside(o,poly=state.points){
+ const corners=fixtureCorners(o);
+ if(!corners.every(p=>pointInOrOnPoly(p,poly)))return false;
+ for(let i=0;i<corners.length;i++){
+  const a=corners[i],b=corners[(i+1)%corners.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  if(!pointInOrOnPoly(mid,poly))return false;
+  for(let j=0;j<poly.length;j++){
+   const p=poly[j],q=poly[(j+1)%poly.length];
+   if(segmentsProperlyCross(a,b,p,q))return false;
+  }
+ }
+ return true;
+}
 function fixtureOverlap(a,b){const axes=[];for(const o of [a,b]){const r=(o.rot||0)*Math.PI/180,c=Math.cos(r),s=Math.sin(r);axes.push([c,s],[-s,c])}const project=(pts,axis)=>pts.map(p=>p[0]*axis[0]+p[1]*axis[1]),pa=fixtureCorners(a),pb=fixtureCorners(b);return axes.every(axis=>{const x=project(pa,axis),y=project(pb,axis);return Math.max(...x)>Math.min(...y)+.01&&Math.max(...y)>Math.min(...x)+.01})}
 function fixturesOverlapAny(items){for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)if(fixtureOverlap(items[i],items[j]))return true;return false}
 function addFixture(){const [w,d,h]=$('fixtureDims').value.split(',').map(Number),[x,y]=$('fixturePos').value.split(',').map(Number),o={id:crypto.randomUUID(),type:$('fixtureType').value,w,d,h,x,y,rot:Number($('fixtureRot').value)||0};if([w,d,h,x,y,o.rot].some(v=>!Number.isFinite(v))||w<=0||d<=0||h<=0||h>state.height){alert('Проверьте габариты объекта и высоту: объект должен быть выше нуля и не выше стен.');return}if(!fixtureInside(o)){alert('Объект целиком должен находиться внутри контура помещения. Проверьте центр и поворот.');return}if(state.fixtures.some(x=>fixtureOverlap(o,x))){alert('Объект пересекается с уже размещённой сантехникой или мебелью.');return}state.fixtures.push(o);renderLists();rebuild()}
